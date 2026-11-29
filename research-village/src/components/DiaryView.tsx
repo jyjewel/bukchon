@@ -128,7 +128,7 @@ function Editor({
       </div>
       <div>
         <label className="label" htmlFor="d-body">내용</label>
-        <textarea id="d-body" className="input big-write" rows={6} value={fields.body} onChange={(e) => auto.set({ body: e.target.value })} maxLength={10000} />
+        <textarea id="d-body" className="input big-write" spellCheck={false} rows={6} value={fields.body} onChange={(e) => auto.set({ body: e.target.value })} maxLength={10000} />
       </div>
       <div>
         <label className="label" htmlFor="d-link">링크 <span className="text-ink-soft">(선택)</span></label>

@@ -167,7 +167,7 @@ export interface AppNotification {
   user_id: string;
   village_id: string;
   actor_id: string;
-  kind: "postit" | "comment" | "chat_request" | "meeting" | "gesture" | "gift" | "book_tip" | "journal_reaction" | "journal_comment" | "cheer" | "nudge" | "moving_cake" | "award" | "postit_reply" | "moving_thanks" | "study_alarm" | "study_goal";
+  kind: "postit" | "comment" | "chat_request" | "meeting" | "gesture" | "gift" | "book_tip" | "journal_reaction" | "journal_comment" | "cheer" | "nudge" | "moving_cake" | "award" | "postit_reply" | "moving_thanks" | "study_alarm" | "study_goal" | "news_comment";
   room_owner_id: string;
   summary: string;
   created_at: string;
@@ -252,6 +252,14 @@ export interface NewsPost {
   event_date: string | null;
   event_at: string | null;
   place: string | null;
+  created_at: string;
+}
+
+export interface NewsComment {
+  id: string;
+  post_id: string;
+  author_id: string | null;
+  body: string;
   created_at: string;
 }
 

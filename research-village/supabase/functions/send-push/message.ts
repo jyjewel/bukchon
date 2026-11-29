@@ -10,6 +10,7 @@ const TEXT: Record<string, string> = {
   book_tip: "책을 추천해 책장에 꽂아 두었어요",
   journal_reaction: "공개 일지에 반응을 남겼어요",
   journal_comment: "공개 일지에 댓글을 남겼어요",
+  news_comment: "마을 게시판 소식에 댓글을 남겼어요",
   cheer: "마감을 응원해요. 파이팅!",
   nudge: "마감을 챙겨 보래요",
   message: "새 메시지를 보냈어요",

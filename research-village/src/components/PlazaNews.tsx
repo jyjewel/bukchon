@@ -6,6 +6,7 @@ import { relativeTime } from "@/lib/time";
 import { useNews } from "@/hooks/useNews";
 import type { NewsCategory, Resident } from "@/lib/types";
 import ConferenceHost from "./ConferenceHost";
+import NewsComments from "./NewsComments";
 import { Modal, Notice } from "./ui";
 
 const deadlineLabel = (d: string) => {
@@ -157,6 +158,7 @@ export default function PlazaNews({
                   {p.link_url && <a className="text-sm text-[#2f6fd0] underline" href={p.link_url} target="_blank" rel="noopener noreferrer">링크 열기</a>}
                   {(p.author_id === myId || isAdmin) && <button type="button" className="btn btn-sm btn-danger" onClick={() => void remove(p.id)}>지우기</button>}
                 </div>
+                <NewsComments postId={p.id} comments={news.comments.filter((c) => c.post_id === p.id)} myId={myId} isAdmin={isAdmin} who={who} onChanged={() => void news.reload()} />
                 {p.category === "conference" && p.author_id === myId && <ConferenceHost postId={p.id} eventDate={p.event_date} hasTime={!!p.event_at} onChanged={() => void news.reload()} />}
               </li>
             );

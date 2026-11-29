@@ -29,6 +29,7 @@ export function notifText(n: AppNotification, residents: Resident[], myId: strin
     return `${actor}님이 ${n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`} ${when}공개 일지에 ‘${reactionOf(emoji)?.label ?? "반응"}’을 눌렀어요`;
   }
   if (n.kind === "journal_comment") return `${actor}님이 ${n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`} 공개 일지에 댓글을 남겼어요`;
+  if (n.kind === "news_comment") return `${actor}님이 마을 게시판 ‘${n.summary}’ 소식에 댓글을 남겼어요`;
   if (n.kind === "cheer") return `${actor}님이 내 마감 ‘${n.summary}’을(를) 응원해요. 파이팅!`;
   if (n.kind === "nudge") { const [title, due] = n.summary.split("|"); return due ? `${actor}님이 마감을 챙겨 보래요: ${title} (${due})` : `${actor}님이 요즘 어떻게 지내는지 궁금해해요. 마감 잘 챙기고 계시죠?`; }
   const roomOwner = n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`;
