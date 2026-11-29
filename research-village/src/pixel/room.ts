@@ -4,7 +4,7 @@ import { ACHIEVEMENT_KINDS } from "@/lib/constants";
 import { DEFAULT_LAB_STYLE } from "@/lib/labStyle";
 import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
-import { petSprite, wichuSprite } from "./pets";
+import { petSprite, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
 import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
@@ -508,8 +508,8 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(dog, 2, 4, "#3a2a33"); px(dog, 4, 4, "#3a2a33"); px(dog, 1, 5, "#3a2a33"); px(dog, 2, 6, "#e0605a");
     stamp(g, outline(dog), 103, 69);
   } else if (st.pet === "poodle") {
-    const poodle = petSprite("poodle");
-    if (poodle) stamp(g, poodle, 100, 76 - poodle.h);
+    const poodle = poodleFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
+    stamp(g, poodle, 108, 78 - poodle.h);
   } else if (st.pet === "squirrel") {
     // 다람쥐: 등에 검은 줄무늬, 크고 복슬한 꼬리, 도토리를 들고 있다
     const q = grid(13, 12);

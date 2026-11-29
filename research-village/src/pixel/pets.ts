@@ -1,4 +1,5 @@
-import { grid, outline, px, type Grid } from "./core";
+import { fromRows, grid, outline, px, type Grid } from "./core";
+import { POODLE_FRAMES, POODLE_PAL } from "./poodleFrames";
 
 /**
  * 반려동물 도트 그림. 왼쪽 절반만 글자로 그리면 거울처럼 오른쪽이 채워지고(얼굴이 좌우 대칭),
@@ -37,32 +38,6 @@ export function petSprite(kind: string): Grid | null {
     ], { s: "#f8d3b2", k: INK, h: "#ffffff", p: "#f59aa0", r: "#f06a7a", m: "#c0504d", d: "#e8b48a", w: "#ffffff", g: "#d8dee9" },
     (put) => { put(8, 13, "#e8eef8"); put(5, 13, "#d8dee9"); put(6, 13, "#f2c64e"); put(5, 14, "#e8eef8"); });
   }
-  if (kind === "poodle") {
-    // 갈색 푸들: 앉아서 정면을 보는 모습. 곱슬한 머리 털, 양옆으로 늘어진 풍성한 귀, 연한 주둥이와 까만 코, 목줄, 모은 앞발
-    return sprite([
-      "....lfff",
-      "...fflff",
-      "..fflfff",
-      ".effffll",
-      "eeffffff",
-      "eefffkff",
-      "eefffkff",
-      "eeeffmmn",
-      "eeefmmmm",
-      "eeeffmmm",
-      ".eefffff",
-      "..cccccc",
-      "..fffffl",
-      ".ffffflm",
-      "fffflmmm",
-      "ffffmmmm",
-      "fffffmmm",
-      "ffffffdd",
-      "ffffffdd",
-      ".ffffldd",
-      ".llllldd",
-    ], { f: "#c98a4e", l: "#e2ac72", d: "#9a6330", e: "#b9763d", m: "#f2d6ae", k: INK, n: "#5a3a2a", c: "#3a2a33" }, undefined, 2);
-  }
   return null;
 }
 
@@ -80,4 +55,9 @@ export function wichuSprite(): Grid {
     "......dd..",
   ], { m: "#98e6b4", d: "#6fc896", c: "#e4e9fb", C: "#b9c6ee", s: "#6a9be0", k: "#2b3a6b", w: "#ffffff", p: "#f7a8b8" },
   (put) => { put(6, 3, "#c9f6d8"); put(13, 3, "#c9f6d8"); put(15, 3, "#6a9be0"); put(16, 2, "#e4e9fb"); put(17, 2, "#e4e9fb"); put(15, 4, "#e4e9fb"); }, 2);
+}
+
+/** 연구실 갈색 푸들: 왼쪽을 보고 앉은 모습. 0 = 눈 뜬 모습, 1 = 눈 감은 모습(깜박임) */
+export function poodleFrame(i: 0 | 1): Grid {
+  return fromRows(POODLE_FRAMES[i], Object.fromEntries(POODLE_PAL.map((c, k) => ["abcdefghijklmnop"[k], c])));
 }
