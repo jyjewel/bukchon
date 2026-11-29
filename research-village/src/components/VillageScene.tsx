@@ -68,6 +68,29 @@ export interface SceneProps {
   fx?: { id: number; kind: string; from: string; to: string } | null;
 }
 
+/** 마눌고양이가 이번 4분 동안 거닐 자리들. 시계(slot)로 정해져서 누가 봐도 같다. 집·나무·연못은 피해서 짧게 짧게 옮겨 다닌다 */
+let manulCache: { slot: number; spots: { x: number; y: number }[] } | null = null;
+function manulSpots(slot: number): { x: number; y: number }[] {
+  if (manulCache?.slot === slot) return manulCache.spots;
+  const ok = (x: number, y: number) => { const rx = Math.round(x), ry = Math.round(y), p = nearestWalkable(rx, ry); return !!p && p.x === rx && p.y === ry; };
+  let cur = nearestWalkable(24 + hash(slot, 1) * (W - 48), 40 + hash(slot, 2) * (H - 70)) ?? { x: PLAZA.x + 40, y: PLAZA.y + 10 };
+  const spots = [cur];
+  for (let n = 1; n <= 24; n++) {
+    let next = cur;
+    for (let t = 0; t < 12; t++) {
+      const a = hash(slot * 31 + n, 100 + t) * Math.PI * 2, d = 30 + hash(slot * 31 + n, 200 + t) * 50;
+      const nx = Math.round(cur.x + Math.cos(a) * d), ny = Math.round(cur.y + Math.sin(a) * d * 0.7);
+      if (!ok(nx, ny)) continue;
+      let clear = true;
+      for (let q = 1; q < 8; q++) if (!ok(cur.x + ((nx - cur.x) * q) / 8, cur.y + ((ny - cur.y) * q) / 8)) { clear = false; break; }
+      if (clear) { next = { x: nx, y: ny }; break; }
+    }
+    spots.push(next); cur = next;
+  }
+  manulCache = { slot, spots };
+  return spots;
+}
+
 export default function VillageScene({ houses, residents, myId, onCharacter, onHouse, onPlace, onDesk, fx, truck, onTruck, libraryStyle = "classic", onOrb, boardNew = 0, birdSlots, monument = null, canBreakMonument = false, onBreakMonument, party = null, santa = false, onSanta, onWalk }: SceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -253,17 +276,16 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         const tag = santaBtn.current;
         if (tag) { tag.style.display = ""; tag.style.left = `${((sp0[0] - 12) / W) * 100}%`; tag.style.top = `${((sp0[1] - AV_H) / H) * 100}%`; tag.style.width = `${(24 / W) * 100}%`; tag.style.height = `${(AV_H / H) * 100}%`; }
       } else if (santaBtn.current) santaBtn.current.style.display = "none";
-      // ── 마눌고양이: 가끔 광장에 놀러 온다. 시계만으로 정해져서 모두에게 같은 자리에 보이고 따로 저장할 게 없다 ──
+      // ── 마눌고양이: 가끔 마을 어디든 돌아다닌다. 시계만으로 정해져서 모두에게 같은 자리에 보이고 따로 저장할 게 없다 ──
       {
-        const nowMs = Date.now(), SLOT = 240_000, STEP = 11_000;
+        const nowMs = Date.now(), SLOT = 240_000, STEP = 12_000;
         const slot = Math.floor(nowMs / SLOT), into = nowMs - slot * SLOT;
         const visit = (season === "winter" || xmas) && hash(slot, 77) < 0.3 && into > 1500 && into < SLOT - 1500;
         const tagM = manulBtn.current;
         if (visit) {
-          // 가운데 분수·트리에 가리지 않도록 양옆 빈 바닥에서 논다
-          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (34 + hash(n + 5, slot) * 8), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
-          const n = Math.floor(into / STEP), ph = (into % STEP) / STEP;
-          const from = n === 0 ? spot(0) : spot(n - 1), to = spot(n), k = Math.min(1, ph / 0.45);
+          const spot = (i: number) => manulSpots(slot)[i];
+          const n = Math.min(23, Math.floor(into / STEP)), ph = (into % STEP) / STEP;
+          const from = n === 0 ? spot(0) : spot(n - 1), to = spot(n), k = Math.min(1, ph / 0.6);
           const mx = from.x + (to.x - from.x) * k, my = from.y + (to.y - from.y) * k;
           const walking = k < 1 && Math.hypot(to.x - from.x, to.y - from.y) > 1, face = to.x < from.x;
           const fade = Math.min(1, (into - 1500) / 1200, (SLOT - 1500 - into) / 1200);
@@ -272,7 +294,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             const name = hp < 1.6 ? "happy" : walking ? `walk${Math.floor(tick / 5) % 4}` : `sit${Math.floor(tick / 45) % 2}`;
             const spr = sp(`manul-${name}`, () => manulGrid(name));
             b.save(); b.globalAlpha = Math.max(0, fade);
-            shadow(x, y, 14);
+            shadow(x, y, 10);
             if (walking && hp >= 1.6 && !face) { b.translate(x * 2, 0); b.scale(-1, 1); }   // 걷는 그림은 왼쪽을 보고 있어서 오른쪽으로 갈 때 뒤집는다
             b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2);
             b.restore();
@@ -280,8 +302,6 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             if (hp < 1.6) {
               const heart = sp("heart", () => heartGrid());
               for (let i = 0; i < 3; i++) { const t = Math.max(0, hp - i * 0.25); if (t > 0 && t < 1.4) { b.globalAlpha = 1 - t / 1.4; b.drawImage(heart, x - 6 + i * 6, Math.round(y - MANUL_H - 4 - t * 12)); b.globalAlpha = 1; } }
-              b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
-              b.strokeStyle = "#3a2a33"; b.strokeText("냐앙~", x, y - MANUL_H - 8); b.fillStyle = "#ffe9f0"; b.fillText("냐앙~", x, y - MANUL_H - 8); b.restore();
             }
           } });
           if (tagM) { tagM.style.display = ""; tagM.style.left = `${((mx - MANUL_W / 2) / W) * 100}%`; tagM.style.top = `${((my - MANUL_H) / H) * 100}%`; tagM.style.width = `${(MANUL_W / W) * 100}%`; tagM.style.height = `${(MANUL_H / H) * 100}%`; }
