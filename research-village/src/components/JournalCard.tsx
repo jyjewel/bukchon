@@ -109,7 +109,7 @@ function JournalForm({ userId, date, villages, loaded, onSaved }: { userId: stri
     <>
       <label className="sr-only" htmlFor="journal-body">일지</label>
       <textarea
-        id="journal-body" className="input big-write" rows={8} maxLength={20000} value={fields.body}
+        id="journal-body" className="input big-write" spellCheck={false} rows={8} maxLength={20000} value={fields.body}
         onChange={(e) => auto.set({ body: e.target.value })}
         placeholder={date === dateKey() ? "오늘 한 연구, 읽은 것, 막힌 점, 내일 할 일…" : "이 날의 일지가 비어 있어요."}
       />

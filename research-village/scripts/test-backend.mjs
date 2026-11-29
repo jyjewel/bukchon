@@ -1159,6 +1159,27 @@ await t("학회 명찰: 같은 학회를 여러 마을에 올려도 암호·명�
   ok(await m1.c.rpc("leave_village", { p_village: v2 }));
 });
 
+await t("마을 게시판 댓글: 같은 마을 주민만 달고 보며, 글쓴이와 앞서 단 사람에게 알림이 가고, 본인·관리자만 지운다", async () => {
+  const post = ok(await m2.c.from("news_posts").insert({ village_id: village, author_id: m2.id, category: "conference", title: "댓글 시험 학회" }).select("id").single()).id;
+  const c1 = ok(await m3.c.from("news_comments").insert({ post_id: post, author_id: m3.id, body: "저 참석해요!" }).select("id").single()).id;
+  const n2 = ok(await m2.c.from("notifications").select("kind, summary, actor_id").eq("user_id", m2.id).eq("kind", "news_comment"));
+  assert.ok(n2.some((n) => n.actor_id === m3.id && n.summary === "댓글 시험 학회"));                                  // 글쓴이에게
+  ok(await m2.c.from("news_comments").insert({ post_id: post, author_id: m2.id, body: "몇 분이나 오실까요?" }));
+  const n3 = ok(await m3.c.from("notifications").select("kind, actor_id").eq("user_id", m3.id).eq("kind", "news_comment"));
+  assert.ok(n3.some((n) => n.actor_id === m2.id));                                                                    // 앞서 댓글 단 사람에게
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("post_id", post)).length, 2);                      // 같은 마을 주민은 본다
+  assert.equal(ok(await outside[0].c.from("news_comments").select("id").eq("post_id", post)).length, 0);              // 다른 마을은 못 본다
+  assert.ok((await outside[0].c.from("news_comments").insert({ post_id: post, author_id: outside[0].id, body: "남의 마을" })).error);
+  assert.ok((await m3.c.from("news_comments").insert({ post_id: post, author_id: m2.id, body: "남인 척" })).error);   // 남의 이름으로는 못 쓴다
+  assert.ok((await m3.c.from("news_comments").insert({ post_id: post, author_id: m3.id, body: "  " })).error);        // 빈 댓글 안 됨
+  ok(await m2.c.from("news_comments").delete().eq("id", c1));                                                         // 다른 사람 댓글은 지워지지 않는다
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("id", c1)).length, 1);
+  ok(await a.c.from("news_comments").delete().eq("id", c1));                                                         // 마을 관리자는 지운다
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("id", c1)).length, 0);
+  ok(await m2.c.from("news_posts").delete().eq("id", post));                                                          // 글을 지우면 댓글도 같이
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("post_id", post)).length, 0);
+});
+
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
   const at = new Date(Date.now() + 3 * 3600e3).toISOString();
   const post = ok(await m1.c.from("news_posts").insert({ village_id: village, author_id: m1.id, category: "conference", title: "일시 학회", event_at: at, place: "  규장각 세미나실 " }).select("id").single()).id;

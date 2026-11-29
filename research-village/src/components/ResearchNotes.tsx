@@ -111,7 +111,7 @@ function NoteEditor({
       </div>
       <div>
         <label className="label" htmlFor="rn-body">내용</label>
-        <textarea id="rn-body" className="input big-write" rows={9} maxLength={20000} value={fields.body} onChange={(e) => auto.set({ body: e.target.value })} />
+        <textarea id="rn-body" className="input big-write" spellCheck={false} rows={9} maxLength={20000} value={fields.body} onChange={(e) => auto.set({ body: e.target.value })} />
       </div>
       <SaveStatusBar auto={auto} />
       {error && <Notice kind="error">{error}</Notice>}
