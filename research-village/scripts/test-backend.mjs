@@ -1167,17 +1167,17 @@ await t("마을 게시판 댓글: 같은 마을 주민만 달고 보며, 글쓴�
   ok(await m2.c.from("news_comments").insert({ post_id: post, author_id: m2.id, body: "몇 분이나 오실까요?" }));
   const n3 = ok(await m3.c.from("notifications").select("kind, actor_id").eq("user_id", m3.id).eq("kind", "news_comment"));
   assert.ok(n3.some((n) => n.actor_id === m2.id));                                                                    // 앞서 댓글 단 사람에게
-  assert.equal(ok(await m1.c.from("news_comments").select("id").eq("post_id", post)).length, 2);                      // 같은 마을 주민은 본다
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("post_id", post)).length, 2);                      // 같은 마을 주민은 본다
   assert.equal(ok(await outside[0].c.from("news_comments").select("id").eq("post_id", post)).length, 0);              // 다른 마을은 못 본다
   assert.ok((await outside[0].c.from("news_comments").insert({ post_id: post, author_id: outside[0].id, body: "남의 마을" })).error);
   assert.ok((await m3.c.from("news_comments").insert({ post_id: post, author_id: m2.id, body: "남인 척" })).error);   // 남의 이름으로는 못 쓴다
   assert.ok((await m3.c.from("news_comments").insert({ post_id: post, author_id: m3.id, body: "  " })).error);        // 빈 댓글 안 됨
   ok(await m2.c.from("news_comments").delete().eq("id", c1));                                                         // 다른 사람 댓글은 지워지지 않는다
-  assert.equal(ok(await m1.c.from("news_comments").select("id").eq("id", c1)).length, 1);
-  ok(await m1.c.from("news_comments").delete().eq("id", c1));                                                         // 마을 관리자는 지운다
-  assert.equal(ok(await m1.c.from("news_comments").select("id").eq("id", c1)).length, 0);
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("id", c1)).length, 1);
+  ok(await a.c.from("news_comments").delete().eq("id", c1));                                                         // 마을 관리자는 지운다
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("id", c1)).length, 0);
   ok(await m2.c.from("news_posts").delete().eq("id", post));                                                          // 글을 지우면 댓글도 같이
-  assert.equal(ok(await m1.c.from("news_comments").select("id").eq("post_id", post)).length, 0);
+  assert.equal(ok(await a.c.from("news_comments").select("id").eq("post_id", post)).length, 0);
 });
 
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
