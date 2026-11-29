@@ -59,8 +59,8 @@ export default function RoomCanvas({
           <button type="button" className="scene-hit" style={pos(103, 42, 32, 12)} aria-label="추천받은 책 보기" onClick={() => onShelf("results")} />
         </>
       )}
-      {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(47, 33, 13, 14)} aria-label="공부 달력 열기" onClick={onCalendar} />}
-      {onDesk && <button type="button" className="scene-hit" style={pos(47, 40, 52, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
+      {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(50, 35, 11, 12)} aria-label="공부 달력 열기" onClick={onCalendar} />}
+      {onDesk && <button type="button" className="scene-hit" style={pos(50, 40, 46, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
       {onPortal && <button type="button" className="scene-hit" style={pos(PORTAL_HOLE.x - 8, PORTAL_HOLE.y - 9, 17, 12)} aria-label="포탈 — 눌러서 다른 연구실로 건너가기" onClick={onPortal} />}
       {note && <p className="scene-label" style={{ top: "88%" }}>{note}</p>}
     </div>
