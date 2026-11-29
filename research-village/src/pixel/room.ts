@@ -214,23 +214,30 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(g, 59, 76, "#3a2a33"); px(g, 63, 76, "#3a2a33"); px(g, 61, 78, "#3a2a33");
   }
   if (st.extras.includes("train")) {
-    // 유리 장식 같은 증기기관차: 빨간 탄수차(금테)와 운전실, 금띠 두른 검은 보일러, 금테 두른 빨간 바퀴와 은색 연결봉
-    const X = 68, T = 72, GOLD = "#e8c24a", RED = "#c41e2a", REDD = "#8e1520", BLK = "#1d1d23";
-    rect(g, X, T + 3, 9, 5, RED); rect(g, X, T + 3, 9, 1, GOLD); rect(g, X, T + 7, 9, 1, GOLD); rect(g, X, T + 3, 1, 5, GOLD); rect(g, X + 8, T + 3, 1, 5, GOLD);
-    for (const [dx, dy] of [[3, T + 5], [5, T + 4], [6, T + 6], [2, T + 6]]) px(g, X + dx, dy, "#f6d27a");
-    rect(g, X + 1, T + 2, 7, 1, "#2f2f37");                                      // 석탄
-    rect(g, X, T + 8, 31, 1, BLK);                                               // 차대
-    rect(g, X + 9, T + 6, 2, 1, "#6a5a3a");                                      // 연결고리
-    rect(g, X + 10, T, 7, 9, RED); rect(g, X + 9, T - 1, 9, 1, REDD); rect(g, X + 10, T, 7, 1, GOLD); rect(g, X + 10, T + 7, 7, 1, GOLD);
-    rect(g, X + 11, T + 2, 2, 3, "#4aa3d6"); rect(g, X + 14, T + 2, 2, 3, "#4aa3d6"); px(g, X + 11, T + 2, "#bfe6fa"); px(g, X + 14, T + 2, "#bfe6fa"); // 파란 창
-    rect(g, X + 17, T + 3, 11, 6, BLK);                                          // 보일러
-    for (let i = 0; i < 4; i++) { px(g, X + 18 + i * 2, T + 3, GOLD); px(g, X + 18 + i * 2, T + 4, GOLD); }
-    rect(g, X + 22, T + 3, 1, 6, GOLD); rect(g, X + 18, T + 7, 9, 1, GOLD);
-    rect(g, X + 19, T + 1, 3, 2, GOLD); px(g, X + 20, T, GOLD);                  // 금빛 증기돔
-    rect(g, X + 25, T, 3, 3, RED); rect(g, X + 24, T - 1, 5, 1, REDD); px(g, X + 27, T - 2, "#ffffff"); px(g, X + 28, T - 3, "#e6e6ee"); // 빨간 굴뚝과 김
-    rect(g, X + 28, T + 6, 2, 3, "#d9232d"); px(g, X + 29, T + 7, GOLD);         // 앞쪽 배장기
-    for (const cx of [X + 2, X + 6, X + 19, X + 23, X + 27]) { disc(g, cx, T + 8, 2.3, 2.3, GOLD); disc(g, cx, T + 8, 1.5, 1.5, "#d9232d"); px(g, cx, T + 8, "#f6d27a"); }
-    rect(g, X + 19, T + 8, 9, 1, "#d9dde6");                                     // 은색 연결봉
+    // 유리 장식 같은 증기기관차(원래 크기의 3/4): 빨간 탄수차(금테)와 운전실, 금띠 두른 검은 보일러, 금테 두른 빨간 바퀴와 은색 연결봉
+    const tg = grid(23, 13), GOLD = "#e8c24a", RED = "#c41e2a", REDD = "#8e1520", BLK = "#1d1d23";
+    // 탄수차 (석탄, 금테 두른 빨간 몸통, 금빛 조각)
+    rect(tg, 1, 4, 5, 1, "#2f2f37");
+    rect(tg, 0, 5, 7, 4, RED); rect(tg, 0, 5, 7, 1, GOLD); rect(tg, 0, 8, 7, 1, GOLD); rect(tg, 0, 5, 1, 4, GOLD); rect(tg, 6, 5, 1, 4, GOLD);
+    px(tg, 2, 6, "#f6d27a"); px(tg, 4, 7, "#f6d27a");
+    rect(tg, 0, 9, 23, 1, BLK);                                                  // 차대
+    px(tg, 7, 7, "#6a5a3a");                                                     // 연결고리
+    // 운전실 (지붕, 금테, 파란 창)
+    rect(tg, 7, 1, 7, 1, REDD);
+    rect(tg, 8, 2, 5, 7, RED); rect(tg, 8, 2, 5, 1, GOLD); rect(tg, 8, 8, 5, 1, GOLD);
+    rect(tg, 9, 4, 1, 2, "#4aa3d6"); rect(tg, 11, 4, 1, 2, "#4aa3d6"); px(tg, 9, 4, "#bfe6fa"); px(tg, 11, 4, "#bfe6fa");
+    // 보일러 (금띠, 금빛 증기돔, 빨간 굴뚝과 김)
+    rect(tg, 13, 5, 8, 5, BLK);
+    for (const x of [14, 16, 19]) { px(tg, x, 5, GOLD); px(tg, x, 6, GOLD); }
+    rect(tg, 14, 8, 6, 1, GOLD); rect(tg, 17, 5, 1, 4, GOLD);
+    rect(tg, 15, 3, 2, 2, GOLD); px(tg, 15, 2, GOLD);
+    rect(tg, 18, 2, 3, 3, RED); rect(tg, 17, 1, 5, 1, REDD); px(tg, 20, 0, "#ffffff"); px(tg, 21, 0, "#e6e6ee");
+    // 앞쪽 배장기
+    rect(tg, 21, 7, 2, 3, "#d9232d"); px(tg, 22, 8, GOLD);
+    // 바퀴(금테 두른 빨간 바퀴)와 은색 연결봉
+    for (const x of [15, 16, 18, 19]) px(tg, x, 11, "#d9dde6");
+    for (const cx of [2, 5, 14, 17, 20]) { rect(tg, cx - 1, 10, 3, 3, GOLD); px(tg, cx, 11, "#d9232d"); px(tg, cx - 1, 12, "#8a6a1a"); px(tg, cx + 1, 12, "#8a6a1a"); px(tg, cx, 10, "#f6d27a"); }
+    stamp(g, tg, 68, 83 - 13);
   }
   if (st.extras.includes("wichu")) {
     // 위츄: 책장 가운데 칸에 놓인 민트색 별 캐릭터
