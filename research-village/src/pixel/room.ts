@@ -6,7 +6,7 @@ import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
 import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
-import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
+import { disc, get, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
 export const PORTAL_HOLE = { x: 34, y: 52 };
 export const ROOM_W = 144;
@@ -14,7 +14,7 @@ export const ROOM_H = 84;
 const WOOD = "#b98552", WOOD_D = "#8e5f3b", WOOD_L = "#dcaa72";
 
 /** 연구실 내부. 꾸미기 설정(style)이 벽지·바닥·커튼·러그·창밖 풍경·반려동물·소품에 쓰인다. */
-export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
+export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
   const st = opts.style ?? DEFAULT_LAB_STYLE;
   const wall = st.wall;
   const accent = st.accent; // 커튼·러그 색
@@ -397,6 +397,20 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   if (system) { rect(g, 78, 50, 10, 2, "#cfd2d8"); px(g, 82, 50, "#ffffff"); } else { rect(g, 78, 50, 10, 2, WOOD); px(g, 83, 51, "#ffd65c"); }
   rect(g, 53, 53, 3, 14, leg); rect(g, 88, 53, 3, 14, leg); rect(g, 55, 53, 1, 14, legD); rect(g, 90, 53, 1, 14, legD);
   if (system) { rect(g, 53, 66, 3, 1, "#8a8f9a"); rect(g, 88, 66, 3, 1, "#8a8f9a"); }
+  // 공부 달력: 책상 왼쪽 끝에 세워 둔 작은 탁상 달력. 이번 달 칸마다 공부한 날은 초록색, 오래 할수록 진하다
+  if (opts.calendar) {
+    const { days, today } = opts.calendar, [cy, cm] = today.split("-").map(Number), ym = `${cy}-${String(cm).padStart(2, "0")}`;
+    const x0 = 51, y0 = 36;
+    rect(g, x0, y0, 9, 10, "#8a5a3a"); rect(g, x0 + 1, y0 + 1, 7, 8, "#f6f2e6");   // 갈색 테두리와 종이
+    rect(g, x0 + 1, y0 + 1, 7, 1, "#d98e94");                                        // 옅은 윗띠
+    const first = new Date(cy, cm - 1, 1).getDay(), count = new Date(cy, cm, 0).getDate();
+    const LV = ["#e3dcc6", "#bfe3b0", "#6fc27a", "#2e8a4c"];
+    for (let d = 1; d <= count; d++) {
+      const idx = first + d - 1, key = `${ym}-${String(d).padStart(2, "0")}`, sec = days[key] ?? 0;
+      const lv = sec <= 0 ? 0 : sec < 7200 ? 1 : sec < 14400 ? 2 : 3;
+      px(g, x0 + 1 + (idx % 7), y0 + 3 + Math.floor(idx / 7), key === today && lv === 0 ? "#e0605a" : LV[lv]);
+    }
+  }
   // 자개 명패: 검은 옻칠 바탕에 자개 조각을 박은 명패 (책상 앞판)
   if (st.extras.includes("nameplate")) {
     rect(g, 62, 49, 15, 4, "#2a2030"); rect(g, 62, 49, 15, 1, "#caa24e"); rect(g, 62, 52, 15, 1, "#caa24e");
@@ -406,7 +420,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   // 책상 위: 고른 물건을 왼쪽부터 놓는다 (스탠드는 늘 있다)
   const W: Record<string, number> = { mug: 5, notebook: 8, books: 11, laptop: 14, paper: 9, munbang: 10 };
   const order = ["mug", "notebook", "laptop", "books", "paper", "munbang"].filter((k) => st.deskItems.includes(k));
-  let cx = 54;
+  let cx = opts.calendar ? 62 : 54;   // 탁상 달력이 있으면 그 오른쪽부터 놓는다
   for (const k of order) {
     const w = W[k], x = Math.min(cx, 81 - w);
     if (k === "mug") {

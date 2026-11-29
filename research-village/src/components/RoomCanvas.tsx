@@ -6,19 +6,25 @@ import { normalizeLabStyle } from "@/lib/labStyle";
 import { paint } from "@/pixel/core";
 import { PORTAL_HOLE, ROOM_H, ROOM_W, roomGrid } from "@/pixel/room";
 
+/** 달력 열쇠(날짜|날짜:초,…)를 다시 풀어 그림에 넘긴다 */
+function parseCal(k: string) {
+  const [today, rest] = k.split("|");
+  return { today, days: Object.fromEntries((rest ? rest.split(",") : []).map((x) => { const [d, v] = x.split(":"); return [d, Number(v)]; })) };
+}
+
 function pos(x: number, y: number, w: number, h: number) {
   return { left: `${(x / ROOM_W) * 100}%`, top: `${(y / ROOM_H) * 100}%`, width: `${(w / ROOM_W) * 100}%`, height: `${(h / ROOM_H) * 100}%` };
 }
 
 /** 연구실 내부 도트 그림. 화이트보드·책장·포스트잇이 실제 데이터를 반영하고, 누르면 해당 탭으로 이동한다. */
 export default function RoomCanvas({
-  owner, inside, studying, boardCount, postitColors, shelf, favs = [], gifts = [], tips = 0, badges = [], note, onPick, onDesk, onPortal, onOpen, onShelf,
+  owner, inside, studying, boardCount, postitColors, shelf, favs = [], gifts = [], tips = 0, badges = [], calendar = null, onCalendar, note, onPick, onDesk, onPortal, onOpen, onShelf,
 }: {
-  owner: Resident; inside: boolean; studying: boolean; boardCount: number; postitColors: string[]; shelf: string[]; favs?: { shelf: number; color: string }[]; gifts?: string[]; tips?: number; badges?: string[]; onShelf?: (k: "results" | "favs" | "badges") => void; note?: string; onPick?: (t: BoardTab) => void; onPortal?: () => void; onOpen?: () => void; onDesk?: () => void;
+  owner: Resident; inside: boolean; studying: boolean; boardCount: number; postitColors: string[]; shelf: string[]; favs?: { shelf: number; color: string }[]; gifts?: string[]; tips?: number; badges?: string[]; onShelf?: (k: "results" | "favs" | "badges") => void; calendar?: { days: Record<string, number>; today: string } | null; onCalendar?: () => void; note?: string; onPick?: (t: BoardTab) => void; onPortal?: () => void; onOpen?: () => void; onDesk?: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const avatarKey = JSON.stringify(owner.profile.avatar);
-  const pcKey = postitColors.join(","), shelfKey = shelf.join(","), giftKey = gifts.join(","), favKey = favs.map((f) => `${f.shelf}:${f.color}`).join(","), badgeKey = badges.slice(0, 5).join(",");
+  const pcKey = postitColors.join(","), shelfKey = shelf.join(","), giftKey = gifts.join(","), favKey = favs.map((f) => `${f.shelf}:${f.color}`).join(","), badgeKey = badges.slice(0, 5).join(","), calKey = calendar ? `${calendar.today}|${Object.entries(calendar.days).filter(([d]) => d.startsWith(calendar.today.slice(0, 7))).map(([d, v]) => `${d}:${v}`).join(",")}` : "";
   const styleKey = JSON.stringify(normalizeLabStyle(owner.profile.lab_style));
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
@@ -27,7 +33,7 @@ export default function RoomCanvas({
     const draw = () => {
       paint(ctx, roomGrid({
         slot: owner.slot, avatar: JSON.parse(avatarKey), inside, studying, phase: currentPhase(), frame,
-        boardCount, postitColors: pcKey ? pcKey.split(",") : [], shelf: shelfKey ? shelfKey.split(",") : [], gifts: giftKey ? giftKey.split(",") : [], tips, badges: badgeKey ? badgeKey.split(",") : [], style: JSON.parse(styleKey), favs: favKey ? favKey.split(",").map((x) => { const [s, c] = x.split(":"); return { shelf: Number(s), color: c }; }) : [],
+        boardCount, postitColors: pcKey ? pcKey.split(",") : [], shelf: shelfKey ? shelfKey.split(",") : [], gifts: giftKey ? giftKey.split(",") : [], tips, badges: badgeKey ? badgeKey.split(",") : [], calendar: calKey ? parseCal(calKey) : null, style: JSON.parse(styleKey), favs: favKey ? favKey.split(",").map((x) => { const [s, c] = x.split(":"); return { shelf: Number(s), color: c }; }) : [],
       }), 0, 0);
       frame++;
     };
@@ -35,7 +41,7 @@ export default function RoomCanvas({
     draw();
     const t = setInterval(draw, 700);
     return () => clearInterval(t);
-  }, [owner.slot, avatarKey, inside, studying, boardCount, pcKey, shelfKey, giftKey, favKey, tips, styleKey, badgeKey]);
+  }, [owner.slot, avatarKey, inside, studying, boardCount, pcKey, shelfKey, giftKey, favKey, tips, styleKey, badgeKey, calKey]);
   return (
     <div className="relative">
       <canvas ref={ref} width={ROOM_W} height={ROOM_H} className="pixelated block h-auto w-full" role="img" aria-label={`${owner.profile.display_name}의 연구실`} />
@@ -53,6 +59,7 @@ export default function RoomCanvas({
           <button type="button" className="scene-hit" style={pos(103, 42, 32, 12)} aria-label="추천받은 책 보기" onClick={() => onShelf("results")} />
         </>
       )}
+      {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(50, 35, 11, 12)} aria-label="공부 달력 열기" onClick={onCalendar} />}
       {onDesk && <button type="button" className="scene-hit" style={pos(50, 40, 46, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
       {onPortal && <button type="button" className="scene-hit" style={pos(PORTAL_HOLE.x - 8, PORTAL_HOLE.y - 9, 17, 12)} aria-label="포탈 — 눌러서 다른 연구실로 건너가기" onClick={onPortal} />}
       {note && <p className="scene-label" style={{ top: "88%" }}>{note}</p>}

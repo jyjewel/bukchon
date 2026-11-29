@@ -56,6 +56,8 @@ export interface Profile {
   lab_style?: unknown;
   /** 연구실 이름(비어 있으면 "{이름}의 연구실") */
   lab_name?: string;
+  /** 공부 달력을 방문한 이웃에게도 보일지 */
+  show_study_calendar?: boolean;
 }
 
 export interface VillageInfo {
