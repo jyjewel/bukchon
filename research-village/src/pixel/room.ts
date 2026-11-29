@@ -6,7 +6,7 @@ import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
 import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
-import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
+import { disc, get, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
 export const PORTAL_HOLE = { x: 34, y: 52 };
 export const ROOM_W = 144;
@@ -14,6 +14,21 @@ export const ROOM_H = 84;
 const WOOD = "#b98552", WOOD_D = "#8e5f3b", WOOD_L = "#dcaa72";
 
 /** 연구실 내부. 꾸미기 설정(style)이 벽지·바닥·커튼·러그·창밖 풍경·반려동물·소품에 쓰인다. */
+/** 그림을 가로세로 절반으로 줄인다: 2×2 칸 중 반 이상 차 있으면 가장 많은 색(같으면 더 어두운 색)을 남기고, 아니면 비운다 */
+function halve(src: Grid): Grid {
+  const out = grid(Math.ceil(src.w / 2), Math.ceil(src.h / 2));
+  const lum = (c: string) => parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5, 7), 16);
+  for (let y = 0; y < out.h; y++) for (let x = 0; x < out.w; x++) {
+    const cs: string[] = [];
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = get(src, x * 2 + dx, y * 2 + dy); if (c) cs.push(c); }
+    if (cs.length < 2) continue;
+    const cnt = new Map<string, number>(); for (const c of cs) cnt.set(c, (cnt.get(c) ?? 0) + 1);
+    const best = [...cnt.entries()].sort((a, b) => b[1] - a[1] || lum(a[0]) - lum(b[0]))[0][0];
+    px(out, x, y, best);
+  }
+  return out;
+}
+
 export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
   const st = opts.style ?? DEFAULT_LAB_STYLE;
   const wall = st.wall;
@@ -214,23 +229,25 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(g, 59, 76, "#3a2a33"); px(g, 63, 76, "#3a2a33"); px(g, 61, 78, "#3a2a33");
   }
   if (st.extras.includes("train")) {
+    const tg = grid(34, 14);   // 원래 크기로 그린 다음 절반으로 줄여 놓는다
     // 유리 장식 같은 증기기관차: 빨간 탄수차(금테)와 운전실, 금띠 두른 검은 보일러, 금테 두른 빨간 바퀴와 은색 연결봉
-    const X = 68, T = 72, GOLD = "#e8c24a", RED = "#c41e2a", REDD = "#8e1520", BLK = "#1d1d23";
-    rect(g, X, T + 3, 9, 5, RED); rect(g, X, T + 3, 9, 1, GOLD); rect(g, X, T + 7, 9, 1, GOLD); rect(g, X, T + 3, 1, 5, GOLD); rect(g, X + 8, T + 3, 1, 5, GOLD);
-    for (const [dx, dy] of [[3, T + 5], [5, T + 4], [6, T + 6], [2, T + 6]]) px(g, X + dx, dy, "#f6d27a");
-    rect(g, X + 1, T + 2, 7, 1, "#2f2f37");                                      // 석탄
-    rect(g, X, T + 8, 31, 1, BLK);                                               // 차대
-    rect(g, X + 9, T + 6, 2, 1, "#6a5a3a");                                      // 연결고리
-    rect(g, X + 10, T, 7, 9, RED); rect(g, X + 9, T - 1, 9, 1, REDD); rect(g, X + 10, T, 7, 1, GOLD); rect(g, X + 10, T + 7, 7, 1, GOLD);
-    rect(g, X + 11, T + 2, 2, 3, "#4aa3d6"); rect(g, X + 14, T + 2, 2, 3, "#4aa3d6"); px(g, X + 11, T + 2, "#bfe6fa"); px(g, X + 14, T + 2, "#bfe6fa"); // 파란 창
-    rect(g, X + 17, T + 3, 11, 6, BLK);                                          // 보일러
-    for (let i = 0; i < 4; i++) { px(g, X + 18 + i * 2, T + 3, GOLD); px(g, X + 18 + i * 2, T + 4, GOLD); }
-    rect(g, X + 22, T + 3, 1, 6, GOLD); rect(g, X + 18, T + 7, 9, 1, GOLD);
-    rect(g, X + 19, T + 1, 3, 2, GOLD); px(g, X + 20, T, GOLD);                  // 금빛 증기돔
-    rect(g, X + 25, T, 3, 3, RED); rect(g, X + 24, T - 1, 5, 1, REDD); px(g, X + 27, T - 2, "#ffffff"); px(g, X + 28, T - 3, "#e6e6ee"); // 빨간 굴뚝과 김
-    rect(g, X + 28, T + 6, 2, 3, "#d9232d"); px(g, X + 29, T + 7, GOLD);         // 앞쪽 배장기
-    for (const cx of [X + 2, X + 6, X + 19, X + 23, X + 27]) { disc(g, cx, T + 8, 2.3, 2.3, GOLD); disc(g, cx, T + 8, 1.5, 1.5, "#d9232d"); px(g, cx, T + 8, "#f6d27a"); }
-    rect(g, X + 19, T + 8, 9, 1, "#d9dde6");                                     // 은색 연결봉
+    const X = 0, T = 3, GOLD = "#e8c24a", RED = "#c41e2a", REDD = "#8e1520", BLK = "#1d1d23";
+    rect(tg, X, T + 3, 9, 5, RED); rect(tg, X, T + 3, 9, 1, GOLD); rect(tg, X, T + 7, 9, 1, GOLD); rect(tg, X, T + 3, 1, 5, GOLD); rect(tg, X + 8, T + 3, 1, 5, GOLD);
+    for (const [dx, dy] of [[3, T + 5], [5, T + 4], [6, T + 6], [2, T + 6]]) px(tg, X + dx, dy, "#f6d27a");
+    rect(tg, X + 1, T + 2, 7, 1, "#2f2f37");                                      // 석탄
+    rect(tg, X, T + 8, 31, 1, BLK);                                               // 차대
+    rect(tg, X + 9, T + 6, 2, 1, "#6a5a3a");                                      // 연결고리
+    rect(tg, X + 10, T, 7, 9, RED); rect(tg, X + 9, T - 1, 9, 1, REDD); rect(tg, X + 10, T, 7, 1, GOLD); rect(tg, X + 10, T + 7, 7, 1, GOLD);
+    rect(tg, X + 11, T + 2, 2, 3, "#4aa3d6"); rect(tg, X + 14, T + 2, 2, 3, "#4aa3d6"); px(tg, X + 11, T + 2, "#bfe6fa"); px(tg, X + 14, T + 2, "#bfe6fa"); // 파란 창
+    rect(tg, X + 17, T + 3, 11, 6, BLK);                                          // 보일러
+    for (let i = 0; i < 4; i++) { px(tg, X + 18 + i * 2, T + 3, GOLD); px(tg, X + 18 + i * 2, T + 4, GOLD); }
+    rect(tg, X + 22, T + 3, 1, 6, GOLD); rect(tg, X + 18, T + 7, 9, 1, GOLD);
+    rect(tg, X + 19, T + 1, 3, 2, GOLD); px(tg, X + 20, T, GOLD);                  // 금빛 증기돔
+    rect(tg, X + 25, T, 3, 3, RED); rect(tg, X + 24, T - 1, 5, 1, REDD); px(tg, X + 27, T - 2, "#ffffff"); px(tg, X + 28, T - 3, "#e6e6ee"); // 빨간 굴뚝과 김
+    rect(tg, X + 28, T + 6, 2, 3, "#d9232d"); px(tg, X + 29, T + 7, GOLD);         // 앞쪽 배장기
+    for (const cx of [X + 2, X + 6, X + 19, X + 23, X + 27]) { disc(tg, cx, T + 8, 2.3, 2.3, GOLD); disc(tg, cx, T + 8, 1.5, 1.5, "#d9232d"); px(tg, cx, T + 8, "#f6d27a"); }
+    rect(tg, X + 19, T + 8, 9, 1, "#d9dde6");                                     // 은색 연결봉
+    stamp(g, halve(tg), 68, 83 - 7);
   }
   if (st.extras.includes("wichu")) {
     // 위츄: 책장 가운데 칸에 놓인 민트색 별 캐릭터
