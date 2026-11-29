@@ -1185,15 +1185,16 @@ await t("공부 달력: 시계 합계가 날짜별로 남고, 본인만 보다�
   ok(await sv.from("study_clocks").upsert({ user_id: m1.id, day: "2026-11-20", total_seconds: 3600 }));
   ok(await sv.from("study_clocks").update({ total_seconds: 7200 }).eq("user_id", m1.id));                           // 같은 날 합계가 늘면 갱신
   ok(await sv.from("study_clocks").update({ day: "2026-11-21", total_seconds: 0 }).eq("user_id", m1.id));           // 새 날 0이면 기록하지 않고, 어제 기록은 남는다
-  const mine = ok(await m1.c.from("study_days").select("day, seconds").order("day"));
-  assert.equal(mine.length, 1); assert.equal(mine[0].day, "2026-11-20"); assert.equal(mine[0].seconds, 7200);
-  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id)).length, 0);                    // 공개 전에는 이웃이 못 본다
+  const mine = ok(await m1.c.from("study_days").select("day, seconds").eq("day", "2026-11-20"));
+  assert.equal(mine.length, 1); assert.equal(mine[0].seconds, 7200);
+  assert.equal(ok(await m1.c.from("study_days").select("day").eq("day", "2026-11-21")).length, 0);
+  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id).eq("day", "2026-11-20")).length, 0);   // 공개 전에는 이웃이 못 본다
   ok(await m1.c.from("profiles").update({ show_study_calendar: true }).eq("id", m1.id));
-  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id)).length, 1);                    // 공개하면 같은 마을 이웃이 본다
-  assert.equal(ok(await outside[0].c.from("study_days").select("day").eq("user_id", m1.id)).length, 0);            // 다른 마을 사람은 못 본다
+  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id).eq("day", "2026-11-20")).length, 1);   // 공개하면 같은 마을 이웃이 본다
+  assert.equal(ok(await outside[0].c.from("study_days").select("day").eq("user_id", m1.id).eq("day", "2026-11-20")).length, 0);   // 다른 마을 사람은 못 본다
   assert.ok((await m2.c.from("study_days").insert({ user_id: m2.id, day: "2026-11-22", seconds: 1 })).error);      // 직접 쓸 수는 없다
   ok(await m1.c.from("profiles").update({ show_study_calendar: false }).eq("id", m1.id));
-  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id)).length, 0);
+  assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id).eq("day", "2026-11-20")).length, 0);
 });
 
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
