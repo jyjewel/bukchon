@@ -4,7 +4,7 @@ import { ACHIEVEMENT_KINDS } from "@/lib/constants";
 import { DEFAULT_LAB_STYLE } from "@/lib/labStyle";
 import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
-import { petSprite, poodleFrame, wichuSprite } from "./pets";
+import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
 import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
@@ -544,8 +544,8 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     rect(o, 4, 13, 2, 1, "#ff9600"); rect(o, 8, 13, 2, 1, "#ff9600");
     stamp(g, outline(o), 104, 65);
     } else if (st.pet === "baby") {
-    const baby = petSprite("baby");
-    if (baby) stamp(g, baby, 100, 83 - baby.h);
+    const baby = babyFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
+    stamp(g, baby, 100, 80 - baby.h);
   }
   return g;
 }
