@@ -181,11 +181,11 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   // 소품 (꾸미기에서 고른 것)
   if (st.extras.includes("plant")) {
     // 꽃 화분: 작은 잎 위에 분홍·노랑·하늘색 꽃
-    rect(g, 93, 60, 9, 8, "#e08a5c"); rect(g, 92, 59, 11, 2, "#c96f45"); rect(g, 100, 61, 2, 7, "#c96f45");
-    rect(g, 96, 52, 1, 7, "#3f8a4e"); rect(g, 94, 55, 2, 1, "#4f9a54"); rect(g, 98, 56, 2, 1, "#4f9a54");
-    disc(g, 95, 56, 2, 2, "#62b866"); disc(g, 99, 57, 2, 2, "#4f9a54"); disc(g, 97, 54, 3, 2.5, "#62b866");
+    rect(g, 99, 60, 9, 8, "#e08a5c"); rect(g, 98, 59, 11, 2, "#c96f45"); rect(g, 106, 61, 2, 7, "#c96f45");
+    rect(g, 102, 52, 1, 7, "#3f8a4e"); rect(g, 100, 55, 2, 1, "#4f9a54"); rect(g, 104, 56, 2, 1, "#4f9a54");
+    disc(g, 101, 56, 2, 2, "#62b866"); disc(g, 105, 57, 2, 2, "#4f9a54"); disc(g, 103, 54, 3, 2.5, "#62b866");
     const bloom = (x: number, y: number, c: string) => { px(g, x, y - 1, c); px(g, x - 1, y, c); px(g, x + 1, y, c); px(g, x, y + 1, c); px(g, x, y, "#fff3b0"); };
-    bloom(94, 51, "#ff8fb4"); bloom(99, 50, "#ffd65c"); bloom(97, 47, "#ff8fb4"); bloom(101, 54, "#9ad0ff");
+    bloom(100, 51, "#ff8fb4"); bloom(105, 50, "#ffd65c"); bloom(103, 47, "#ff8fb4"); bloom(107, 54, "#9ad0ff");
   }
   if (st.extras.includes("bigplant")) {
     rect(g, 3, 64, 10, 9, "#e08a5c"); rect(g, 2, 63, 12, 2, "#c96f45"); rect(g, 11, 65, 2, 8, "#c96f45");
@@ -381,26 +381,26 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   }
 
   // 의자
-  rect(g, 65, 33, 14, 15, WOOD); rect(g, 67, 35, 10, 5, WOOD_L); rect(g, 65, 46, 14, 2, WOOD_D);
+  rect(g, 69, 33, 14, 15, WOOD); rect(g, 71, 35, 10, 5, WOOD_L); rect(g, 69, 46, 14, 2, WOOD_D);
 
   // 주민
   if (opts.inside) {
     const av = avatarGrid(opts.avatar, 0, true);
-    stamp(g, av, 60, 26 + (opts.studying && opts.frame % 2 ? 1 : 0));
+    stamp(g, av, 64, 26 + (opts.studying && opts.frame % 2 ? 1 : 0));
   }
 
   // 책상 (원목 / 시스템 책상(흰색))
   const system = st.desk === "system";
   const top = system ? "#fbfbf9" : WOOD_L, edge = system ? "#cfd2d8" : WOOD, apron = system ? "#eceef2" : WOOD_D, leg = system ? "#e2e4e9" : WOOD, legD = system ? "#b8bcc6" : WOOD_D;
-  rect(g, 50, 46, 44, 3, top); rect(g, 50, 48, 44, 1, edge);
-  rect(g, 52, 49, 40, 4, apron);
-  if (system) { rect(g, 78, 50, 10, 2, "#cfd2d8"); px(g, 82, 50, "#ffffff"); } else { rect(g, 78, 50, 10, 2, WOOD); px(g, 83, 51, "#ffd65c"); }
-  rect(g, 53, 53, 3, 14, leg); rect(g, 88, 53, 3, 14, leg); rect(g, 55, 53, 1, 14, legD); rect(g, 90, 53, 1, 14, legD);
-  if (system) { rect(g, 53, 66, 3, 1, "#8a8f9a"); rect(g, 88, 66, 3, 1, "#8a8f9a"); }
+  rect(g, 47, 46, 52, 3, top); rect(g, 47, 48, 52, 1, edge);
+  rect(g, 49, 49, 48, 4, apron);
+  if (system) { rect(g, 85, 50, 10, 2, "#cfd2d8"); px(g, 89, 50, "#ffffff"); } else { rect(g, 85, 50, 10, 2, WOOD); px(g, 90, 51, "#ffd65c"); }
+  rect(g, 50, 53, 3, 14, leg); rect(g, 93, 53, 3, 14, leg); rect(g, 52, 53, 1, 14, legD); rect(g, 95, 53, 1, 14, legD);
+  if (system) { rect(g, 50, 66, 3, 1, "#8a8f9a"); rect(g, 93, 66, 3, 1, "#8a8f9a"); }
   // 공부 달력: 책상 왼쪽 끝에 세워 둔 탁상 달력. 이번 달 칸마다 공부한 날은 초록색, 오래 할수록 진하다
   if (opts.calendar) {
     const { days, today } = opts.calendar, [cy, cm] = today.split("-").map(Number), ym = `${cy}-${String(cm).padStart(2, "0")}`;
-    const x0 = 51, y0 = 34;
+    const x0 = 48, y0 = 34;
     rect(g, x0 + 1, y0 + 11, 9, 1, "#5a3a26");                                      // 받침
     rect(g, x0, y0, 11, 11, "#5a3a26"); rect(g, x0 + 1, y0 + 1, 9, 9, "#fbf4df");    // 테두리와 종이
     rect(g, x0 + 1, y0 + 1, 9, 2, "#d9303a"); px(g, x0 + 3, y0, "#c9ced6"); px(g, x0 + 7, y0, "#c9ced6");   // 빨간 윗띠와 고리
@@ -414,16 +414,16 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   }
   // 자개 명패: 검은 옻칠 바탕에 자개 조각을 박은 명패 (책상 앞판)
   if (st.extras.includes("nameplate")) {
-    rect(g, 62, 49, 15, 4, "#2a2030"); rect(g, 62, 49, 15, 1, "#caa24e"); rect(g, 62, 52, 15, 1, "#caa24e");
+    rect(g, 66, 49, 15, 4, "#2a2030"); rect(g, 66, 49, 15, 1, "#caa24e"); rect(g, 66, 52, 15, 1, "#caa24e");
     const pearl = ["#f6c7e0", "#bfe9e3", "#fff6c9", "#c9d6f6"];
-    for (let i = 0; i < 6; i++) { px(g, 64 + i * 2, 50 + (i % 2), pearl[i % 4]); px(g, 65 + i * 2, 51 - (i % 2), pearl[(i + 2) % 4]); }
+    for (let i = 0; i < 6; i++) { px(g, 68 + i * 2, 50 + (i % 2), pearl[i % 4]); px(g, 69 + i * 2, 51 - (i % 2), pearl[(i + 2) % 4]); }
   }
   // 책상 위: 고른 물건을 왼쪽부터 놓는다 (스탠드는 늘 있다)
   const W: Record<string, number> = { mug: 5, notebook: 8, books: 11, laptop: 14, paper: 9, munbang: 10 };
   const order = ["mug", "notebook", "laptop", "books", "paper", "munbang"].filter((k) => st.deskItems.includes(k));
-  let cx = opts.calendar ? 63 : 54;   // 탁상 달력이 있으면 그 오른쪽부터 놓는다
+  let cx = opts.calendar ? 60 : 51;   // 탁상 달력이 있으면 그 오른쪽부터 놓는다
   for (const k of order) {
-    const w = W[k], x = Math.min(cx, 81 - w);
+    const w = W[k], x = Math.min(cx, 88 - w);
     if (k === "mug") {
       rect(g, x, 42, 4, 4, "#ffffff"); px(g, x + 4, 43, "#ffffff"); px(g, x + 4, 44, "#ffffff"); rect(g, x, 42, 4, 1, "#8a5a3a");
       if (opts.studying && opts.frame % 2 === 0) { px(g, x + 1, 39, "#ffffff"); px(g, x + 2, 37, "#ffffff"); }
@@ -449,7 +449,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   }
   // 이웃이 건넨 선물 (책상 오른쪽에 하루 동안)
   (opts.gifts ?? []).slice(0, 3).forEach((k, i) => {
-    const x = 73 + i * 7;
+    const x = 76 + i * 6;
     if (k === "coffee" || k === "tea") {
       const c = k === "coffee" ? "#7a4a2a" : "#7fbf6a";
       rect(g, x, 42, 5, 4, "#ffffff"); rect(g, x, 42, 5, 1, c); px(g, x + 5, 43, "#ffffff"); px(g, x + 5, 44, "#ffffff");
@@ -509,8 +509,8 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
       rect(g, x, 44, 6, 2, "#ffffff"); disc(g, x + 2, 43, 1.5, 1.5, "#e0a45c"); disc(g, x + 4, 43, 1.5, 1.5, "#c98a4e"); px(g, x + 2, 42, "#7a4a2a");
     }
   });
-  rect(g, 87, 44, 5, 2, "#5a5568"); rect(g, 89, 36, 1, 8, "#5a5568"); rect(g, 85, 35, 5, 1, "#5a5568");
-  rect(g, 82, 36, 6, 3, opts.studying ? "#ffe07a" : "#e9e2c8"); rect(g, 81, 39, 8, 1, "#5a5568");
+  rect(g, 94, 44, 5, 2, "#5a5568"); rect(g, 96, 36, 1, 8, "#5a5568"); rect(g, 92, 35, 5, 1, "#5a5568");
+  rect(g, 89, 36, 6, 3, opts.studying ? "#ffe07a" : "#e9e2c8"); rect(g, 88, 39, 8, 1, "#5a5568");
   if (opts.studying) for (let y = 40; y < 46; y++) for (let x = 80 - (y - 40); x < 90; x++) if ((x + y) % 2 === 0 && hash(x, y) > 0.2) px(g, x, y, "#fff4bf");
 
   // 학회 뱃지 보관함: 오른쪽 바닥에 선 작은 진열장(받은 뱃지가 있을 때만)
@@ -567,7 +567,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     stamp(g, outline(o), 104, 65);
     } else if (st.pet === "baby") {
     const baby = babyFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
-    stamp(g, baby, 100, 80 - baby.h);
+    stamp(g, baby, 108, 80 - baby.h);
   }
   return g;
 }
