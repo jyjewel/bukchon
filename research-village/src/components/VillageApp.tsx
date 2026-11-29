@@ -417,7 +417,7 @@ const me = v.me!;
             <section key="map" className="window">   {/* 마을 이름은 위 제목 상자에 있으니 지도에는 제목줄을 두지 않는다 */}
               <div>
                 <div>
-                  <VillageScene party={party} onWalk={(x, y) => { if (me.shown === "focus" || me.shown === "offline") { setNotice("집중 연구 중이거나 오프라인일 때는 걸어 다닐 수 없어요. ‘지금 나는’에서 상태를 바꿔 보세요."); return; } setNotice(""); void v.walkTo(x, y); }} santa={phase === "eve"} onSanta={() => setGiftOpen("eve")}
+                  <VillageScene party={party} onWalk={async (x, y) => { setNotice(""); if (me.shown === "focus" || me.shown === "offline") await v.setStatus("rest"); void v.walkTo(x, y); }}   /* 집중·오프라인이어도 지도를 누르면 상태가 풀리고 걸어간다 */ santa={phase === "eve"} onSanta={() => setGiftOpen("eve")}
                     houses={v.houses}
                     residents={v.residents}
                     myId={me.user_id}
