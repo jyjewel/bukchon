@@ -6,7 +6,7 @@ import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
 import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
-import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
+import { disc, get, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
 export const PORTAL_HOLE = { x: 34, y: 52 };
 export const ROOM_W = 144;
@@ -14,7 +14,7 @@ export const ROOM_H = 84;
 const WOOD = "#b98552", WOOD_D = "#8e5f3b", WOOD_L = "#dcaa72";
 
 /** 연구실 내부. 꾸미기 설정(style)이 벽지·바닥·커튼·러그·창밖 풍경·반려동물·소품에 쓰인다. */
-export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
+export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
   const st = opts.style ?? DEFAULT_LAB_STYLE;
   const wall = st.wall;
   const accent = st.accent; // 커튼·러그 색
@@ -178,6 +178,24 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     for (let x = 40; x < 105; x += 4) { px(g, x, 72, shade(accent, -30)); }
   }
 
+  // 공부 달력: 왼쪽 바닥에 세워 둔 달력판. 이번 달 칸마다 공부한 날은 초록색, 오래 할수록 진하다
+  if (opts.calendar) {
+    const { days, today } = opts.calendar, [cy, cm] = today.split("-").map(Number);
+    const WOOD = "#8a5a3a", WOODD = "#5a3a26";
+    rect(g, 5, 74, 2, 6, WOODD); rect(g, 17, 74, 2, 6, WOODD);                     // 다리
+    rect(g, 3, 48, 18, 27, WOODD); rect(g, 4, 49, 16, 25, "#fbf4df");                // 판과 종이
+    rect(g, 4, 49, 16, 4, "#d9303a"); for (const x of [6, 11, 16]) px(g, x, 50, "#ffffff");   // 빨간 윗띠와 고리
+    const first = new Date(cy, cm - 1, 1).getDay(), count = new Date(cy, cm, 0).getDate();
+    const LV = ["#e6dcc0", "#bfe3b0", "#6fc27a", "#2e8a4c"];
+    for (let d = 1; d <= count; d++) {
+      const idx = first + d - 1, cx = 5 + (idx % 7) * 2, cyy = 55 + Math.floor(idx / 7) * 3;
+      const sec = days[`${cy}-${String(cm).padStart(2, "0")}-${String(d).padStart(2, "0")}`] ?? 0;
+      const lv = sec <= 0 ? 0 : sec < 7200 ? 1 : sec < 14400 ? 2 : 3;
+      rect(g, cx, cyy, 2, 2, LV[lv]);
+      if (`${cy}-${String(cm).padStart(2, "0")}-${String(d).padStart(2, "0")}` === today) px(g, cx, cyy, "#e0605a");   // 오늘 칸에 빨간 점
+    }
+    for (let x = 3; x < 21; x++) { const c = get(g, x, 80); if (c) px(g, x, 80, shade(c, -38)); }
+  }
   // 소품 (꾸미기에서 고른 것)
   if (st.extras.includes("plant")) {
     // 꽃 화분: 작은 잎 위에 분홍·노랑·하늘색 꽃
