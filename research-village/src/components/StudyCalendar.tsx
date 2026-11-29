@@ -6,6 +6,7 @@ import { Notice } from "./ui";
 
 const LEVELS = ["#efe8d4", "#c4e6b4", "#6fc27a", "#2e8a4c"];
 const clock = (sec: number) => { const m = Math.round(sec / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+const hm = (sec: number) => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`; };
 const exact = (sec: number) => { const h = Math.floor(sec / 3600), mi = Math.floor((sec % 3600) / 60), se = sec % 60; return [h ? `${h}시간` : "", mi || (h && !se) ? `${mi}분` : "", se || (!h && !mi) ? `${se}초` : ""].filter(Boolean).join(" "); };
 
 /** 공부 달력: 도서관에서 공부한 날마다 칸이 칠해지고, 오래 할수록 진해진다. 본인은 방문자에게 보일지 고른다 */
@@ -20,6 +21,8 @@ export default function StudyCalendar({ days, userId, mine, shared, name, onShar
   const first = new Date(y, m - 1, 1).getDay(), count = new Date(y, m, 0).getDate();
   const cells: (string | null)[] = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
   const move = (n: number) => { const d = new Date(y, m - 1 + n, 1); setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); };
+  const studied = cells.filter((d): d is string => Boolean(d && (days[d] ?? 0) > 0));
+  const total = studied.reduce((a, d) => a + days[d], 0);
   const toggle = async (on: boolean) => {
     const { error: err } = await supabase().from("profiles").update({ show_study_calendar: on }).eq("id", userId);
     if (err) return setError(errorMessage(err));
@@ -51,6 +54,7 @@ export default function StudyCalendar({ days, userId, mine, shared, name, onShar
         })}
       </div>
       <p className="min-h-6 text-sm" role="status">{picked ? `${Number(picked.slice(5, 7))}월 ${Number(picked.slice(8))}일 · ${(days[picked] ?? 0) > 0 ? exact(days[picked]) : "공부 기록 없음"}` : "날짜를 누르면 정확한 시간이 나와요. (칸 안의 숫자는 시간:분)"}</p>
+      <p className="text-sm">{studied.length > 0 ? `이 달 ${studied.length}일 · 모두 ${hm(total)}` : "이 달에는 아직 공부 기록이 없어요."}</p>
       {mine && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={Boolean(shared)} onChange={(e) => void toggle(e.target.checked)} /> 주민 공개
