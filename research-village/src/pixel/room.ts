@@ -509,7 +509,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     stamp(g, outline(dog), 103, 69);
   } else if (st.pet === "poodle") {
     const poodle = poodleFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
-    stamp(g, poodle, 108, 78 - poodle.h);
+    stamp(g, poodle, 110, 78 - poodle.h);
   } else if (st.pet === "squirrel") {
     // 다람쥐: 등에 검은 줄무늬, 크고 복슬한 꼬리, 도토리를 들고 있다
     const q = grid(13, 12);
