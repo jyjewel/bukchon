@@ -1,0 +1,43 @@
+// 연구실 아기 도트 프레임(14×17): 보내 주신 그림을 그대로 옮겼다. 글자 하나가 한 칸이고 팔레트 글자의 색을 쓴다. '.' 은 빈칸.
+// 두 장: 눈 뜬 모습, 눈 감은 모습(깜박임)
+export const BABY_PAL = ["#3a2a33", "#facdb4", "#e88b97", "#a6c493"];
+export const BABY_FRAMES: string[][] = [
+  [
+    ".......a......",
+    "......a.a.....",
+    "....aaaaaa....",
+    "..aabbbbbbaa..",
+    ".abbbbbbbbbba.",
+    ".abbbbbbbbbba.",
+    "abbbbbbbbbbbba",
+    "abbbabbbbabbba",
+    "abbcbbbbbbcbba",
+    ".abbbbaabbbba.",
+    "..aabbbbbbaa..",
+    "....aaaaaa....",
+    "...adddddda...",
+    "..abddddddba..",
+    "..aaddddddaa..",
+    "...addaadda...",
+    "...aaa..aaa...",
+  ],
+  [
+    ".......a......",
+    "......a.a.....",
+    "....aaaaaa....",
+    "..aabbbbbbaa..",
+    ".abbbbbbbbbba.",
+    ".abbbbbbbbbba.",
+    "abbbbbbbbbbbba",
+    "abbaabbbbaabba",
+    "abbcbbbbbbcbba",
+    ".abbbbaabbbba.",
+    "..aabbbbbbaa..",
+    "....aaaaaa....",
+    "...adddddda...",
+    "..abddddddba..",
+    "..aaddddddaa..",
+    "...addaadda...",
+    "...aaa..aaa...",
+  ],
+];

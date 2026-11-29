@@ -4,7 +4,7 @@ import { ACHIEVEMENT_KINDS } from "@/lib/constants";
 import { DEFAULT_LAB_STYLE } from "@/lib/labStyle";
 import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
-import { petSprite, wichuSprite } from "./pets";
+import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
 import { disc, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
 
@@ -508,8 +508,8 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(dog, 2, 4, "#3a2a33"); px(dog, 4, 4, "#3a2a33"); px(dog, 1, 5, "#3a2a33"); px(dog, 2, 6, "#e0605a");
     stamp(g, outline(dog), 103, 69);
   } else if (st.pet === "poodle") {
-    const poodle = petSprite("poodle");
-    if (poodle) stamp(g, poodle, 100, 76 - poodle.h);
+    const poodle = poodleFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
+    stamp(g, poodle, 110, 78 - poodle.h);
   } else if (st.pet === "squirrel") {
     // 다람쥐: 등에 검은 줄무늬, 크고 복슬한 꼬리, 도토리를 들고 있다
     const q = grid(13, 12);
@@ -544,8 +544,8 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     rect(o, 4, 13, 2, 1, "#ff9600"); rect(o, 8, 13, 2, 1, "#ff9600");
     stamp(g, outline(o), 104, 65);
     } else if (st.pet === "baby") {
-    const baby = petSprite("baby");
-    if (baby) stamp(g, baby, 100, 83 - baby.h);
+    const baby = babyFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
+    stamp(g, baby, 100, 80 - baby.h);
   }
   return g;
 }

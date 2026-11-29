@@ -3,12 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STATUS_META } from "@/lib/constants";
 import { currentPhase, currentSeason, type DayPhase, type Season } from "@/lib/time";
 import type { House, Resident } from "@/lib/types";
-import { bake } from "@/pixel/core";
+import { bake, hash } from "@/pixel/core";
 import { BOOK_COLORS, flyingBookGrid } from "@/pixel/book";
 import { fxGrid } from "@/pixel/fx";
 import { nearestWalkable } from "@/lib/walk";
 import { labTitle, signLines } from "@/lib/labName";
 import { SANTA_AVATAR, rudolphGrid, sackGrid } from "@/pixel/santa";
+import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
@@ -82,6 +83,8 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const santaRef = useRef(santa);
   useEffect(() => { santaRef.current = santa; }, [santa]);
   const santaBtn = useRef<HTMLButtonElement>(null);
+  const manulBtn = useRef<HTMLButtonElement>(null);
+  const petAt = useRef(0);   // 마눌고양이를 쓰다듬은 시각(하트가 떠오른다)
   // 새 글이 있는 집 자리 → 새가 앉기 시작한 시각(-1: 아직 안 그림). 이미 앉은 새는 그대로 둔다
   const sparkRef = useRef(new Map<number, number>());
   useEffect(() => { const m = new Map<number, number>(); for (const sl of birdSlots ?? []) m.set(sl, sparkRef.current.get(sl) ?? -1); sparkRef.current = m; }, [birdSlots]);
@@ -250,6 +253,40 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         const tag = santaBtn.current;
         if (tag) { tag.style.display = ""; tag.style.left = `${((sp0[0] - 12) / W) * 100}%`; tag.style.top = `${((sp0[1] - AV_H) / H) * 100}%`; tag.style.width = `${(24 / W) * 100}%`; tag.style.height = `${(AV_H / H) * 100}%`; }
       } else if (santaBtn.current) santaBtn.current.style.display = "none";
+      // ── 마눌고양이: 가끔 광장에 놀러 온다. 시계만으로 정해져서 모두에게 같은 자리에 보이고 따로 저장할 게 없다 ──
+      {
+        const nowMs = Date.now(), SLOT = 240_000, STEP = 11_000;
+        const slot = Math.floor(nowMs / SLOT), into = nowMs - slot * SLOT;
+        const visit = (season === "winter" || xmas) && hash(slot, 77) < 0.3 && into > 1500 && into < SLOT - 1500;
+        const tagM = manulBtn.current;
+        if (visit) {
+          // 가운데 분수·트리에 가리지 않도록 양옆 빈 바닥에서 논다
+          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (34 + hash(n + 5, slot) * 8), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
+          const n = Math.floor(into / STEP), ph = (into % STEP) / STEP;
+          const from = n === 0 ? spot(0) : spot(n - 1), to = spot(n), k = Math.min(1, ph / 0.45);
+          const mx = from.x + (to.x - from.x) * k, my = from.y + (to.y - from.y) * k;
+          const walking = k < 1 && Math.hypot(to.x - from.x, to.y - from.y) > 1, face = to.x < from.x;
+          const fade = Math.min(1, (into - 1500) / 1200, (SLOT - 1500 - into) / 1200);
+                    items.push({ y: my, draw: () => {
+            const x = Math.round(mx), y = Math.round(my), hp = (performance.now() - petAt.current) / 1000;
+            const name = hp < 1.6 ? "happy" : walking ? `walk${Math.floor(tick / 5) % 4}` : `sit${Math.floor(tick / 45) % 2}`;
+            const spr = sp(`manul-${name}`, () => manulGrid(name));
+            b.save(); b.globalAlpha = Math.max(0, fade);
+            shadow(x, y, 14);
+            if (walking && hp >= 1.6 && !face) { b.translate(x * 2, 0); b.scale(-1, 1); }   // 걷는 그림은 왼쪽을 보고 있어서 오른쪽으로 갈 때 뒤집는다
+            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2);
+            b.restore();
+            if (fade < 1) { for (let i = 0; i < 4; i++) { b.fillStyle = (tick + i) % 4 < 2 ? "#fff6b8" : "#ffd6e0"; b.fillRect(x - 10 + ((i * 7 + tick) % 20), y - 16 + ((i * 5 + tick * 2) % 14), 1, 1); } }
+            if (hp < 1.6) {
+              const heart = sp("heart", () => heartGrid());
+              for (let i = 0; i < 3; i++) { const t = Math.max(0, hp - i * 0.25); if (t > 0 && t < 1.4) { b.globalAlpha = 1 - t / 1.4; b.drawImage(heart, x - 6 + i * 6, Math.round(y - MANUL_H - 4 - t * 12)); b.globalAlpha = 1; } }
+              b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+              b.strokeStyle = "#3a2a33"; b.strokeText("냐앙~", x, y - MANUL_H - 8); b.fillStyle = "#ffe9f0"; b.fillText("냐앙~", x, y - MANUL_H - 8); b.restore();
+            }
+          } });
+          if (tagM) { tagM.style.display = ""; tagM.style.left = `${((mx - MANUL_W / 2) / W) * 100}%`; tagM.style.top = `${((my - MANUL_H) / H) * 100}%`; tagM.style.width = `${(MANUL_W / W) * 100}%`; tagM.style.height = `${(MANUL_H / H) * 100}%`; }
+        } else if (tagM) tagM.style.display = "none";
+      }
       for (const l of LAMPS) items.push({ y: l.y, draw: () => b.drawImage(lamp, l.x - 5, l.y - 28) });
       if (xmas) {
         // 크리스마스 달: 분수 자리에 커다란 트리가 서고, 가로등까지 전구 줄이 이어진다
@@ -611,6 +648,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       <button type="button" className="scene-hit" style={pct(ORB_POS.x - 10, ORB_POS.y - ORB_H, 20, ORB_H + 1)} aria-label="소원구슬 — 눌러서 소원 빌기" onClick={() => onOrb?.()} />
       {truck && <button type="button" className="scene-hit" style={pct(TRUCK_POS.x - TRUCK_W / 2, TRUCK_POS.y - TRUCK_H + 3, TRUCK_W, TRUCK_H - 4)} aria-label={truck === "night" ? "새벽 야식 트럭 — 눌러서 메뉴 보기" : "아침 밥차 — 눌러서 메뉴 보기"} onClick={() => onTruck?.()} />}
       {monument && !monument.broken_at && canBreakMonument && <button type="button" className="scene-hit" style={pct(MON_POS.x - Math.floor(MON_W / 2), MON_POS.y - MON_H + 1, MON_W, MON_H - 2)} aria-label="비석" onClick={() => onBreakMonument?.()} />}
+      <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 눌러서 쓰다듬기" onClick={() => { petAt.current = performance.now(); }} />
       <button ref={santaBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="산타 할아버지 — 눌러서 선물 받기" onClick={() => onSanta?.()} />
       {boardNew > 0 && <span className="sr-only" role="status" aria-label={`게시판에 안 읽은 새 글 ${boardNew}개`}>게시판에 새 글이 있어요</span>}
       <button type="button" className="scene-hit" style={pct(BOARD.x - 17, BOARD.y - 33, 34, 34)} aria-label="마을 게시판 — 눌러서 소식 보기" onClick={() => onPlace("board")} />
