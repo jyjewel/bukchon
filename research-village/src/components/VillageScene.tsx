@@ -261,22 +261,22 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         const tagM = manulBtn.current;
         if (visit) {
           // 가운데 분수·트리에 가리지 않도록 양옆 빈 바닥에서 논다
-          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (30 + hash(n + 5, slot) * 16), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
+          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (38 + hash(n + 5, slot) * 18), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
           const n = Math.floor(into / STEP), ph = (into % STEP) / STEP;
           const from = n === 0 ? spot(0) : spot(n - 1), to = spot(n), k = Math.min(1, ph / 0.45);
           const mx = from.x + (to.x - from.x) * k, my = from.y + (to.y - from.y) * k;
           const walking = k < 1 && Math.hypot(to.x - from.x, to.y - from.y) > 1, face = to.x < from.x;
           const fade = Math.min(1, (into - 1500) / 1200, (SLOT - 1500 - into) / 1200);
                     items.push({ y: my, draw: () => {
-            const x = Math.round(mx), y = Math.round(my), spr = sp("manul", () => manulGrid());
+            const x = Math.round(mx), y = Math.round(my), hp = (performance.now() - petAt.current) / 1000;
+            const name = hp < 1.6 ? "happy" : walking ? `walk${Math.floor(tick / 5) % 4}` : `sit${Math.floor(tick / 45) % 2}`;
+            const spr = sp(`manul-${name}`, () => manulGrid(name));
             b.save(); b.globalAlpha = Math.max(0, fade);
-            shadow(x, y, 11);
-            const bob = walking && Math.floor(tick / 6) % 2 ? -1 : 0;
-            if (face) { b.translate(x * 2, 0); b.scale(-1, 1); }
-            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2 + bob);
+            shadow(x, y, 14);
+            if (walking && hp >= 1.6 && !face) { b.translate(x * 2, 0); b.scale(-1, 1); }   // 걷는 그림은 왼쪽을 보고 있어서 오른쪽으로 갈 때 뒤집는다
+            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2);
             b.restore();
             if (fade < 1) { for (let i = 0; i < 4; i++) { b.fillStyle = (tick + i) % 4 < 2 ? "#fff6b8" : "#ffd6e0"; b.fillRect(x - 10 + ((i * 7 + tick) % 20), y - 16 + ((i * 5 + tick * 2) % 14), 1, 1); } }
-            const hp = (performance.now() - petAt.current) / 1000;
             if (hp < 1.6) {
               const heart = sp("heart", () => heartGrid());
               for (let i = 0; i < 3; i++) { const t = Math.max(0, hp - i * 0.25); if (t > 0 && t < 1.4) { b.globalAlpha = 1 - t / 1.4; b.drawImage(heart, x - 6 + i * 6, Math.round(y - MANUL_H - 4 - t * 12)); b.globalAlpha = 1; } }
