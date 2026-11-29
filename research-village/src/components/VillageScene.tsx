@@ -261,7 +261,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         const tagM = manulBtn.current;
         if (visit) {
           // 가운데 분수·트리에 가리지 않도록 양옆 빈 바닥에서 논다
-          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (38 + hash(n + 5, slot) * 18), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
+          const spot = (n: number) => ({ x: PLAZA.x + (hash(n, slot) < 0.5 ? -1 : 1) * (34 + hash(n + 5, slot) * 8), y: PLAZA.y + 2 + hash(n + 9, slot) * 10 });
           const n = Math.floor(into / STEP), ph = (into % STEP) / STEP;
           const from = n === 0 ? spot(0) : spot(n - 1), to = spot(n), k = Math.min(1, ph / 0.45);
           const mx = from.x + (to.x - from.x) * k, my = from.y + (to.y - from.y) * k;
