@@ -401,7 +401,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
   if (opts.calendar) {
     const { days, today } = opts.calendar, [cy, cm] = today.split("-").map(Number), ym = `${cy}-${String(cm).padStart(2, "0")}`;
     const x0 = 51, y0 = 36;
-    rect(g, x0, y0, 9, 10, "#9aa0ad"); rect(g, x0 + 1, y0 + 1, 7, 8, "#f6f2e6");   // 회색 테두리와 종이
+    rect(g, x0, y0, 9, 10, "#8a5a3a"); rect(g, x0 + 1, y0 + 1, 7, 8, "#f6f2e6");   // 갈색 테두리와 종이
     rect(g, x0 + 1, y0 + 1, 7, 1, "#d98e94");                                        // 옅은 윗띠
     const first = new Date(cy, cm - 1, 1).getDay(), count = new Date(cy, cm, 0).getDate();
     const LV = ["#e3dcc6", "#bfe3b0", "#6fc27a", "#2e8a4c"];
