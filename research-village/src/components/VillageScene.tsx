@@ -294,7 +294,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             const name = hp < 1.6 ? "happy" : walking ? `walk${Math.floor(tick / 5) % 4}` : `sit${Math.floor(tick / 45) % 2}`;
             const spr = sp(`manul-${name}`, () => manulGrid(name));
             b.save(); b.globalAlpha = Math.max(0, fade);
-            shadow(x, y, 14);
+            shadow(x, y, 10);
             if (walking && hp >= 1.6 && !face) { b.translate(x * 2, 0); b.scale(-1, 1); }   // 걷는 그림은 왼쪽을 보고 있어서 오른쪽으로 갈 때 뒤집는다
             b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2);
             b.restore();
@@ -302,8 +302,6 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             if (hp < 1.6) {
               const heart = sp("heart", () => heartGrid());
               for (let i = 0; i < 3; i++) { const t = Math.max(0, hp - i * 0.25); if (t > 0 && t < 1.4) { b.globalAlpha = 1 - t / 1.4; b.drawImage(heart, x - 6 + i * 6, Math.round(y - MANUL_H - 4 - t * 12)); b.globalAlpha = 1; } }
-              b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
-              b.strokeStyle = "#3a2a33"; b.strokeText("냐앙~", x, y - MANUL_H - 8); b.fillStyle = "#ffe9f0"; b.fillText("냐앙~", x, y - MANUL_H - 8); b.restore();
             }
           } });
           if (tagM) { tagM.style.display = ""; tagM.style.left = `${((mx - MANUL_W / 2) / W) * 100}%`; tagM.style.top = `${((my - MANUL_H) / H) * 100}%`; tagM.style.width = `${(MANUL_W / W) * 100}%`; tagM.style.height = `${(MANUL_H / H) * 100}%`; }
