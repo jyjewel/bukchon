@@ -1,44 +1,44 @@
-import { fromRows, outline, stamp, grid, type Grid } from "./core";
+import { fromRows, outline, grid, stamp, type Grid } from "./core";
 
-/** 마눌고양이(팔라스고양이): 납작하고 동그란 얼굴, 낮게 붙은 작은 귀, 두툼한 회색 털, 줄무늬 꼬리 */
-const PAL = { g: "#b8b2a6", G: "#8d877c", w: "#efece3", k: "#3a2a33", p: "#e69aa4", e: "#e4c24a", d: "#6e685f" };
+/**
+ * 마눌고양이(팔라스고양이): 작은 줄무늬 얼굴에 비해 팡팡하게 부푼 겨울 털 몸통,
+ * 낮게 붙은 작은 귀, 두 앞발로 줄무늬 꼬리를 밟고 앉은 모습
+ */
+const PAL = { g: "#b3a283", G: "#8e7e66", w: "#efe9da", l: "#d8caa8", k: "#3a2a33", p: "#d68c8c", e: "#d9c04a", s: "#5c5046", t: "#4b4650", r: "#8f8c96", h: "#c9b78f" };
 
-// 왼쪽 절반(9칸)만 그리고 거울처럼 오른쪽을 채운다. 마지막 줄은 걸을 때 번갈아 바뀐다
-const HEAD = [
-  ".gg......",
-  "gGgggkggg",
-  "ggggggggg",
-  "ggekgwwww",
-  "ggkkgwwww",
-  "gggwwwwwp",
-  ".ggwwwwwk",
-  ".gggwwwww",
-  ".ggggwwww",
-  ".gGgggwww",
-  ".ggggggww",
-  ".gGgGgwww",
+// 왼쪽 절반(12칸)만 그리고 거울처럼 오른쪽을 채운다
+const HALF = [
+  "....gg......",
+  "....ggsgsgsg",
+  "...ggggggggg",
+  "...ggsekgggg",
+  "..gsgggggglw",
+  "..sggggggwwp",
+  "..gggggggwwk",
+  "...ggggglwww",
+  "..ggggggwwww",
+  ".gggggggggww",
+  "ggggggggggwl",
+  "ggGggggggggl",
+  "gggggGgggggg",
+  "gggggggggggg",
+  "gGgggggglllg",
+  "gggggggllllg",
+  "gggttrtthhhg",
+  ".ggttrttrttt",
+  "..gggggggggg",
 ];
-const FEET: Record<"a" | "b" | "sit", string> = {
-  a: ".dd.ddwww",
-  b: "..dd.dwww",
-  sit: ".ddddwwww",
-};
 
-function frame(feet: keyof typeof FEET): Grid {
-  const half = [...HEAD, FEET[feet]];
-  const rows = half.map((r) => r + [...r].reverse().join(""));
+export const MANUL_W = 26;
+export const MANUL_H = 21;
+
+export function manulGrid(): Grid {
+  const rows = HALF.map((r) => r + [...r].reverse().join(""));
   const body = fromRows(rows, PAL);
-  const g = grid(body.w + 6, body.h + 2);
-  stamp(g, body, 1, 2);
-  // 줄무늬 꼬리: 오른쪽 아래에서 위로 말려 올라간다
-  const tail: [number, number, string][] = [[19, 11, "#b8b2a6"], [20, 10, "#3a2a33"], [20, 9, "#b8b2a6"], [21, 8, "#b8b2a6"], [21, 7, "#3a2a33"], [21, 6, "#b8b2a6"], [20, 5, "#b8b2a6"], [19, 5, "#3a2a33"], [19, 12, "#b8b2a6"], [20, 11, "#b8b2a6"], [20, 12, "#b8b2a6"]];
-  for (const [x, y, c] of tail) { if (x < g.w && y < g.h) g.d[y * g.w + x] = c; }
+  const g = grid(MANUL_W, MANUL_H);
+  stamp(g, body, 1, 1);
   return outline(g);
 }
-
-export const MANUL_W = 24;
-export const MANUL_H = 17;
-export function manulGrid(f: "a" | "b" | "sit"): Grid { return frame(f); }
 
 /** 쓰다듬을 때 떠오르는 작은 하트 (5×5) */
 export function heartGrid(): Grid {

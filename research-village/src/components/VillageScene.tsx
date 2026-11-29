@@ -257,7 +257,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       {
         const nowMs = Date.now(), SLOT = 240_000, STEP = 11_000;
         const slot = Math.floor(nowMs / SLOT), into = nowMs - slot * SLOT;
-        const visit = hash(slot, 77) < 0.28 && into > 1500 && into < SLOT - 1500;
+        const visit = (season === "winter" || xmas) && hash(slot, 77) < 0.3 && into > 1500 && into < SLOT - 1500;
         const tagM = manulBtn.current;
         if (visit) {
           // 가운데 분수·트리에 가리지 않도록 양옆 빈 바닥에서 논다
@@ -267,14 +267,13 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
           const mx = from.x + (to.x - from.x) * k, my = from.y + (to.y - from.y) * k;
           const walking = k < 1 && Math.hypot(to.x - from.x, to.y - from.y) > 1, face = to.x < from.x;
           const fade = Math.min(1, (into - 1500) / 1200, (SLOT - 1500 - into) / 1200);
-          const mf = walking ? (Math.floor(tick / 6) % 2 ? "a" : "b") : "sit";
-          items.push({ y: my, draw: () => {
-            const x = Math.round(mx), y = Math.round(my), spr = sp(`manul${mf}`, () => manulGrid(mf as "a" | "b" | "sit"));
+                    items.push({ y: my, draw: () => {
+            const x = Math.round(mx), y = Math.round(my), spr = sp("manul", () => manulGrid());
             b.save(); b.globalAlpha = Math.max(0, fade);
-            shadow(x, y, 9);
+            shadow(x, y, 11);
             const bob = walking && Math.floor(tick / 6) % 2 ? -1 : 0;
             if (face) { b.translate(x * 2, 0); b.scale(-1, 1); }
-            b.drawImage(spr, x - 12, y - MANUL_H + bob);
+            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2 + bob);
             b.restore();
             if (fade < 1) { for (let i = 0; i < 4; i++) { b.fillStyle = (tick + i) % 4 < 2 ? "#fff6b8" : "#ffd6e0"; b.fillRect(x - 10 + ((i * 7 + tick) % 20), y - 16 + ((i * 5 + tick * 2) % 14), 1, 1); } }
             const hp = (performance.now() - petAt.current) / 1000;
