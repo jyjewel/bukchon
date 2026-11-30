@@ -5,6 +5,8 @@ import { errorMessage, supabase } from "@/lib/supabase";
 import { relativeTime } from "@/lib/time";
 import type { useChat } from "@/hooks/useChat";
 import { useMessages } from "@/hooks/useChat";
+import { useSizeLevel } from "@/hooks/useSizeLevel";
+import SizeButtons from "./SizeButtons";
 import type { Conversation, Resident } from "@/lib/types";
 import { CharacterIcon } from "./Character";
 import { Notice, Window } from "./ui";
@@ -61,6 +63,7 @@ export default function ChatView({
 }
 
 function Room({ conv, other, myId, chat }: { conv: Conversation; other?: { name: string }; myId: string; chat: Chat }) {
+  const size = useSizeLevel("chat");
   const { messages } = useMessages(conv.id, conv.status === "active" || conv.status === "ended");
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -99,8 +102,8 @@ function Room({ conv, other, myId, chat }: { conv: Conversation; other?: { name:
   };
 
   return (
-    <Window title={`${name}님과의 대화`} tone="sky" actions={conv.status === "active" ? <button type="button" className="btn btn-sm" disabled={busy} onClick={() => window.confirm("대화를 끝낼까요?") && void rpc("end_chat", { p_conv: conv.id })}>대화 끝내기</button> : undefined}>
-      <div className="flex min-h-[320px] flex-col">
+    <Window title={`${name}님과의 대화`} tone="sky" actions={<span className="inline-flex gap-1"><SizeButtons level={size.level} onSmaller={size.smaller} onLarger={size.larger} />{conv.status === "active" && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => window.confirm("대화를 끝낼까요?") && void rpc("end_chat", { p_conv: conv.id })}>대화 끝내기</button>}</span>}>
+      <div className={`flex flex-col ${["min-h-[200px]", "min-h-[320px]", "min-h-[480px]"][size.level]}`}>
         {error && <div className="p-2"><Notice kind="error">{error}</Notice></div>}
         {incomingRequest && (
           <div className="space-y-2 p-4 text-center">
@@ -115,7 +118,7 @@ function Room({ conv, other, myId, chat }: { conv: Conversation; other?: { name:
         {conv.status === "declined" && <p className="p-6 text-center text-sm text-ink-soft">{conv.user_a === myId ? `${name}님이 지금은 대화하기 어렵대요.` : "대화를 거절했어요."}</p>}
         {(conv.status === "active" || conv.status === "ended") && (
           <>
-            <ul className="max-h-[420px] min-h-[240px] flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite" aria-label="대화 내용">
+            <ul className={`${["max-h-[200px] min-h-[120px]", "max-h-[420px] min-h-[240px]", "max-h-[70vh] min-h-[400px]"][size.level]} flex-1 space-y-2 overflow-y-auto p-3`} aria-live="polite" aria-label="대화 내용">
               {messages.length === 0 && <li className="py-6 text-center text-sm text-ink-soft">{conv.status === "active" ? "인사를 건네 보세요!" : "주고받은 말이 없어요."}</li>}
               {messages.map((m) => {
                 const mine = m.sender_id === myId;

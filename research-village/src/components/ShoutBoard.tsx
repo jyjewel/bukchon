@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { relativeTime } from "@/lib/time";
 import { useShouts } from "@/hooks/useShouts";
+import { useSizeLevel } from "@/hooks/useSizeLevel";
+import SizeButtons from "./SizeButtons";
 import type { Resident } from "@/lib/types";
 import { CharacterIcon } from "./Character";
 import { Notice, Window } from "./ui";
@@ -13,6 +15,7 @@ export default function ShoutBoard({
   villageId, myId, isAdmin, residents, inPlaza, onGoPlaza, onProfile,
 }: { villageId: string; myId: string; isAdmin: boolean; residents: Resident[]; inPlaza: boolean; onGoPlaza: () => void; onProfile: (userId: string) => void }) {
   const { shouts, loaded, reload } = useShouts(villageId);
+  const size = useSizeLevel("shout");
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const listRef = useRef<HTMLUListElement>(null);
@@ -41,8 +44,8 @@ export default function ShoutBoard({
   };
 
   return (
-    <Window title="광장 전체 채팅방" tone="butter">
-      <ul ref={listRef} className="max-h-60 min-h-[120px] space-y-2 overflow-y-auto p-3 max-lg:space-y-1 max-lg:p-2" aria-live="polite" aria-label="광장에서 외친 말">
+    <Window title="광장 전체 채팅방" tone="butter" actions={<SizeButtons level={size.level} onSmaller={size.smaller} onLarger={size.larger} />}>
+      <ul ref={listRef} className={`${["max-h-28 min-h-[80px]", "max-h-60 min-h-[120px]", "max-h-[26rem] min-h-[240px]"][size.level]} space-y-2 overflow-y-auto p-3 max-lg:space-y-1 max-lg:p-2`} aria-live="polite" aria-label="광장에서 외친 말">
         {loaded && shouts.length === 0 && <li className="py-4 text-center text-sm text-ink-soft">아직 외친 사람이 없어요.</li>}
         {shouts.map((s) => {
           const who = residents.find((r) => r.user_id === s.author_id);
