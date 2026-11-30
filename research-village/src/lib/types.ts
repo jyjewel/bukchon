@@ -265,6 +265,18 @@ export interface NewsComment {
   created_at: string;
 }
 
+export interface Celebration {
+  id: string;
+  village_id: string;
+  honoree_id: string;
+  kind: "award" | "graduation";
+  title: string;
+  message: string;
+  starts_at: string;
+  ends_at: string;
+  keepsake_until: string;
+}
+
 export interface Shout {
   id: string;
   village_id: string;

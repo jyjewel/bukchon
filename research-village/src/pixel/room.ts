@@ -14,7 +14,7 @@ export const ROOM_H = 84;
 const WOOD = "#b98552", WOOD_D = "#8e5f3b", WOOD_L = "#dcaa72";
 
 /** 연구실 내부. 꾸미기 설정(style)이 벽지·바닥·커튼·러그·창밖 풍경·반려동물·소품에 쓰인다. */
-export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
+export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; bouquet?: boolean; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
   const st = opts.style ?? DEFAULT_LAB_STYLE;
   const wall = st.wall;
   const accent = st.accent; // 커튼·러그 색
@@ -410,6 +410,14 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
       const lv = sec <= 0 ? 0 : sec < 7200 ? 1 : sec < 14400 ? 2 : 3;
       px(g, x0 + 1 + (idx % 7), y0 + 3 + Math.floor(idx / 7), key === today && lv === 0 ? "#e0605a" : LV[lv]);
     }
+  }
+  // 마을 경사 꽃다발: 책상 오른쪽에 놓인 작은 꽃병과 분홍·빨강·노랑 꽃 (일주일 동안)
+  if (opts.bouquet) {
+    const bx = 76, by = 45;
+    rect(g, bx, by - 4, 5, 5, "#c9d6f6"); rect(g, bx, by - 4, 5, 1, "#e6ecfb"); rect(g, bx + 1, by, 3, 1, "#9aa7d6");              // 꽃병
+    px(g, bx + 1, by - 6, "#3f8a4e"); px(g, bx + 3, by - 6, "#3f8a4e"); px(g, bx + 2, by - 7, "#4f9a54"); px(g, bx + 2, by - 5, "#3f8a4e");   // 줄기
+    const bloom = (x: number, y: number, c: string) => { px(g, x, y - 1, c); px(g, x - 1, y, c); px(g, x + 1, y, c); px(g, x, y + 1, c); px(g, x, y, "#fff3b0"); };
+    bloom(bx + 1, by - 9, "#ff8fb4"); bloom(bx + 4, by - 10, "#e0383f"); bloom(bx + 2, by - 12, "#ffd65c");
   }
   // 자개 명패: 검은 옻칠 바탕에 자개 조각을 박은 명패 (책상 앞판)
   if (st.extras.includes("nameplate")) {

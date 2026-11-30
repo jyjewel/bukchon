@@ -1159,6 +1159,27 @@ await t("학회 명찰: 같은 학회를 여러 마을에 올려도 암호·명�
   ok(await m1.c.rpc("leave_village", { p_village: v2 }));
 });
 
+await t("마을 경사: 행사 기간에 처음 들어온 주민만 시루떡과 막걸리를 한 번 받고, 주인공은 받지 않는다", async () => {
+  const sv = createClient(url, process.env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
+  const mk = (over) => ({ village_id: village, honoree_id: m1.id, kind: "award", title: "시험 학술상", message: "축하해요", starts_at: new Date(Date.now() - 3600e3).toISOString(), ends_at: new Date(Date.now() + 86400e3).toISOString(), keepsake_until: new Date(Date.now() + 7 * 86400e3).toISOString(), ...over });
+  const early = ok(await sv.from("celebrations").insert(mk({ title: "아직 안 열림", starts_at: new Date(Date.now() + 3600e3).toISOString(), ends_at: new Date(Date.now() + 2 * 3600e3).toISOString() })).select("id").single()).id;
+  assert.match((await m2.c.rpc("claim_celebration", { p_celebration: early })).error?.message ?? "", /not_open/);          // 열리기 전에는 못 받는다
+  const cel = ok(await sv.from("celebrations").insert(mk({})).select("id").single()).id;
+  const before = ok(await m2.c.from("gifts").select("id").eq("to_user", m2.id)).length;
+  assert.equal(ok(await m2.c.rpc("claim_celebration", { p_celebration: cel })).claimed, true);
+  const mine = ok(await m2.c.from("gifts").select("kind, from_user, note").eq("to_user", m2.id).like("note", "시험 학술상%"));
+  assert.deepEqual(mine.map((g) => g.kind).sort(), ["makgeolli", "siru"]); assert.ok(mine.every((g) => g.from_user === m1.id));
+  assert.equal(ok(await m2.c.rpc("claim_celebration", { p_celebration: cel })).claimed, false);                          // 두 번째는 없다
+  assert.equal(ok(await m2.c.from("gifts").select("id").eq("to_user", m2.id)).length, before + 2);
+  assert.equal(ok(await m1.c.rpc("claim_celebration", { p_celebration: cel })).claimed, false);                          // 주인공은 선물을 받지 않는다
+  assert.equal(ok(await m1.c.from("gifts").select("id").eq("to_user", m1.id).like("note", "시험 학술상%")).length, 0);
+  assert.match((await outside[0].c.rpc("claim_celebration", { p_celebration: cel })).error?.message ?? "", /not_member/);   // 다른 마을 사람은 못 받는다
+  assert.equal(ok(await outside[0].c.from("celebrations").select("id").eq("id", cel)).length, 0);                         // 보지도 못한다
+  assert.equal(ok(await m3.c.from("celebrations").select("id").eq("id", cel)).length, 1);                                  // 같은 마을 주민은 본다
+  assert.ok((await m2.c.from("celebrations").insert(mk({ title: "내가 만든 경사" }))).error);                              // 주민이 직접 만들 수는 없다
+  ok(await sv.from("celebrations").delete().in("id", [early, cel]));
+});
+
 await t("마을 게시판 댓글: 같은 마을 주민만 달고 보며, 글쓴이와 앞서 단 사람에게 알림이 가고, 본인·관리자만 지운다", async () => {
   const post = ok(await m2.c.from("news_posts").insert({ village_id: village, author_id: m2.id, category: "conference", title: "댓글 시험 학회" }).select("id").single()).id;
   const c1 = ok(await m3.c.from("news_comments").insert({ post_id: post, author_id: m3.id, body: "저 참석해요!" }).select("id").single()).id;
