@@ -22,6 +22,8 @@ import VillageScene from "./VillageScene";
 import StudyRoom, { type Section as LabSection } from "./StudyRoomWork";
 import SayBox from "./SayBox";
 import PlazaNews from "./PlazaNews";
+import CelebrationIntro from "./CelebrationIntro";
+import { useVillageCelebrations } from "@/hooks/useCelebrations";
 import { useRoomNews } from "@/hooks/useRoomNews";
 import { useNewsBadge } from "@/hooks/useNewsBadge";
 import { useMonument } from "@/hooks/useMonument";
@@ -136,6 +138,17 @@ const me = v.me!;
   const lib = useLibrary(village.id);
   const goals = useStudyGoals(village.id);
   // 공동 목표를 다 이루면 광장에 모여 한바탕 잔치(홈 화면을 보고 있을 때만, 이룬 지 1분 반 안이면)
+  // 마을 경사(수상식·졸업식): 열린 날에는 주민 모두가(접속 안 한 사람도) 광장에 서 있고, 처음 들어오면 안내가 한 번 뜬다
+  const cel = useVillageCelebrations(village.id);
+  const [introSeen, setIntroSeen] = useState<string | null>(null);
+  const honoree = cel.active ? v.residents.find((r) => r.user_id === cel.active!.honoree_id) : undefined;
+  const honoreeName = honoree?.profile.display_name ?? "주인공";
+  const ceremony = cel.active ? {
+    kind: cel.active.kind, guest: cel.active.honoree_id, members: v.residents.map((r) => r.user_id), sub: cel.active.title,
+    heading: cel.active.kind === "award" ? `축! ${honoreeName} 님 수상` : "졸업을 축하합니다",
+  } : null;
+  const introKey = cel.active ? `cel-seen:${cel.active.id}:${me.user_id}` : null;
+  const introOpen = Boolean(cel.active && introKey && view === "home" && introSeen !== introKey && (() => { try { return !localStorage.getItem(introKey); } catch { return true; } })());
   const [party, setParty] = useState<{ id: string; title: string; members: string[]; start: number } | null>(null);
   const partySeen = useRef(new Set<string>());
   useEffect(() => {
@@ -417,7 +430,7 @@ const me = v.me!;
             <section key="map" className="window">   {/* 마을 이름은 위 제목 상자에 있으니 지도에는 제목줄을 두지 않는다 */}
               <div>
                 <div>
-                  <VillageScene party={party} onWalk={async (x, y) => { setNotice(""); if (me.shown === "focus" || me.shown === "offline") await v.setStatus("rest"); void v.walkTo(x, y); }}   /* 집중·오프라인이어도 지도를 누르면 상태가 풀리고 걸어간다 */ santa={phase === "eve"} onSanta={() => setGiftOpen("eve")}
+                  <VillageScene ceremony={ceremony} party={party} onWalk={async (x, y) => { setNotice(""); if (me.shown === "focus" || me.shown === "offline") await v.setStatus("rest"); void v.walkTo(x, y); }}   /* 집중·오프라인이어도 지도를 누르면 상태가 풀리고 걸어간다 */ santa={phase === "eve"} onSanta={() => setGiftOpen("eve")}
                     houses={v.houses}
                     residents={v.residents}
                     myId={me.user_id}
@@ -507,6 +520,7 @@ const me = v.me!;
       {selectedResident && (
         <ProfileModal resident={selectedResident} isMe={selectedResident.user_id === me.user_id} onClose={() => setSelected(null)} onEditProfile={() => { setSelected(null); setView("settings"); }} onVisit={() => visit(selectedResident.user_id)} onChat={() => void startChat(selectedResident.user_id)} give={give(selectedResident.user_id)} />
       )}
+      {introOpen && cel.active && introKey && <CelebrationIntro celebration={cel.active} honoreeName={honoreeName} myId={me.user_id} onClose={() => { try { localStorage.setItem(introKey, "1"); } catch { /* 저장 못 해도 괜찮다 */ } setIntroSeen(introKey); }} />}
       {newsOpen && <PlazaNews villageId={village.id} myId={me.user_id} isAdmin={me.role === "admin"} residents={v.residents} onClose={() => { newsBadge.markSeen(); setNewsOpen(false); }} />}
       {wishOpen && <WishDialog villageId={village.id} myId={me.user_id} residents={v.residents} onClose={() => setWishOpen(false)} />}
       {truck && truckOpen && <TruckDialog key={truck.id} truck={truck} onClose={() => setTruckOpen(false)} />}

@@ -53,6 +53,8 @@ export interface SceneProps {
   monument?: { broken_at: string | null } | null;
   /** 공동 목표를 다 이뤘을 때 광장에서 벌어지는 한바탕 잔치 */
   party?: { id: string; title: string; members: string[]; start: number } | null;
+  /** 졸업식·수상식: 마을 주민이 광장에 모여 서고, 플랜카드가 걸린다 */
+  ceremony?: { kind: "award" | "graduation"; heading: string; sub: string; guest?: string; members: string[] } | null;
   /** 크리스마스 이브 밤: 산타와 루돌프가 마을을 돌아다닌다. 산타를 누르면 선물 */
   santa?: boolean;
   onSanta?: () => void;
@@ -91,7 +93,7 @@ function manulSpots(slot: number): { x: number; y: number }[] {
   return spots;
 }
 
-export default function VillageScene({ houses, residents, myId, onCharacter, onHouse, onPlace, onDesk, fx, truck, onTruck, libraryStyle = "classic", onOrb, boardNew = 0, birdSlots, monument = null, canBreakMonument = false, onBreakMonument, party = null, santa = false, onSanta, onWalk }: SceneProps) {
+export default function VillageScene({ houses, residents, myId, onCharacter, onHouse, onPlace, onDesk, fx, truck, onTruck, libraryStyle = "classic", onOrb, boardNew = 0, birdSlots, monument = null, canBreakMonument = false, onBreakMonument, party = null, ceremony = null, santa = false, onSanta, onWalk }: SceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const tagRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -101,6 +103,8 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   useEffect(() => { monRef.current = monument; }, [monument]);
   const [monFont, setMonFont] = useState(false);
   useEffect(() => { void document.fonts.load("11px Galmuri11").then(() => setMonFont(true)); }, []);
+  const ceremonyRef = useRef(ceremony);
+  useEffect(() => { ceremonyRef.current = ceremony; }, [ceremony]);
   const partyRef = useRef(party);
   useEffect(() => { partyRef.current = party; }, [party]);
   const santaRef = useRef(santa);
@@ -179,8 +183,17 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       const n = Math.max(2, p.members.length), a = Math.PI * (0.08 + (0.84 * i) / (n - 1));
       return { x: PLAZA.x - Math.cos(a) * 56, y: PLAZA.y + 14 + Math.sin(a) * 22, visible: true };
     };
+    /** 졸업식·수상식: 주인공은 가운데 앞, 나머지는 양옆으로 한 줄로 선다 */
+    const ceremonySpot = (r: Resident) => {
+      const c = ceremonyRef.current;
+      if (!c || !c.members.includes(r.user_id)) return null;
+      const others = c.members.filter((id) => id !== c.guest), i = others.indexOf(r.user_id);
+      if (r.user_id === c.guest || i < 0) return { x: PLAZA.x, y: PLAZA.y + 36, visible: true };
+      const k = Math.floor(i / 2) + 1, side = i % 2 === 0 ? -1 : 1;
+      return { x: PLAZA.x + side * (17 * k), y: PLAZA.y + 34 + (k > 2 ? 1 : 0), visible: true };
+    };
     const targetOf = (r: Resident) => {
-      const spot = partySpot(r);
+      const spot = partySpot(r) ?? ceremonySpot(r);
       if (spot) return spot;
       const door = { x: HOUSE_POS[r.slot].x + 9, y: HOUSE_POS[r.slot].y + 3 };
       if (r.shown === "open") return { x: DESK_POS[r.slot].x, y: DESK_POS[r.slot].y - 2, visible: true };
@@ -622,6 +635,43 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             const label = pa.title.length > 24 ? `${pa.title.slice(0, 23)}…` : pa.title;
             b.strokeText(label, W / 2, 45); b.fillStyle = "#ffffff"; b.fillText(label, W / 2, 45);
             b.restore();
+          }
+        }
+      }
+      {
+        // 졸업식·수상식: 두 가로등 사이에 플랜카드가 걸리고, 주인공은 메달(또는 학사모)과 꽃다발로 꾸민다
+        const ce = ceremonyRef.current;
+        if (ce) {
+          const f11 = monFont ? "Galmuri11, sans-serif" : "sans-serif", f9 = monFont ? "Galmuri9, sans-serif" : "sans-serif", sway = Math.round(Math.sin(tick * 0.08) * 0.6);
+          const x0 = LAMPS[0].x + 2, x1 = LAMPS[1].x - 2, yb = 112 + sway, bh = 26;
+          b.fillStyle = "#3a2a33"; b.fillRect(x0, yb - 1, x1 - x0, 1);                                // 걸어 둔 줄
+          b.fillStyle = "#3a2a33"; b.fillRect(x0 - 1, yb, x1 - x0 + 2, bh + 2);                       // 현수막 테두리
+          b.fillStyle = "#fffaf0"; b.fillRect(x0, yb + 1, x1 - x0, bh);
+          b.fillStyle = "#d9303a"; b.fillRect(x0, yb + 1, x1 - x0, 2); b.fillRect(x0, yb + bh - 1, x1 - x0, 2);   // 빨간 가장자리 띠
+          for (let x = x0 + 4; x < x1 - 2; x += 8) { b.fillStyle = "#e8c24a"; b.fillRect(x, yb + 2, 2, 1); }
+          b.save(); b.textAlign = "center"; b.textBaseline = "middle";
+          b.fillStyle = "#c0222d"; b.font = `11px ${f11}`; b.fillText(ce.heading, Math.round((x0 + x1) / 2), yb + 10);
+          b.fillStyle = "#3a2a33"; b.font = `9px ${f9}`; b.fillText(ce.sub, Math.round((x0 + x1) / 2), yb + 21);
+          b.restore();
+          for (const k of [x0 + 1, x1 - 2]) { b.fillStyle = "#e8c24a"; b.fillRect(k, yb - 1, 2, 3); }
+          // 색종이
+          const cols = ["#ff5a5a", "#ffd23f", "#6adf7a", "#5ab0ff", "#ff8ac2", "#ffffff"];
+          for (let i = 0; i < 40; i++) {
+            const x = x0 + ((i * 41) % (x1 - x0)) + Math.round(Math.sin(tick * 0.06 + i) * 3), y = 120 + ((tick * (0.5 + (i % 4) * 0.2) + i * 19) % 100);
+            b.fillStyle = cols[i % cols.length]; b.fillRect(Math.round(x), Math.round(y), 2, i % 3 === 0 ? 3 : 2);
+          }
+          for (const id of ce.members) {
+            const w = walkers.current.get(id);
+            if (!w || !w.visible) continue;
+            const hx = Math.round(w.x), hy = Math.round(w.y - AV_H);
+            if (ce.kind === "graduation") {
+              b.fillStyle = "#1d1d23"; b.fillRect(hx - 6, hy + 1, 12, 2); b.fillRect(hx - 4, hy + 3, 8, 2); b.fillStyle = "#e8c24a"; b.fillRect(hx + 5, hy + 3, 1, 4);   // 학사모와 술
+            } else if (id === ce.guest) {
+              b.fillStyle = "#e8c24a"; b.fillRect(hx - 2, hy + AV_H - 14, 5, 5); b.fillStyle = "#fff0a8"; b.fillRect(hx - 1, hy + AV_H - 13, 1, 1);                        // 금메달
+              b.fillStyle = "#d9303a"; b.fillRect(hx - 1, hy + AV_H - 18, 1, 4); b.fillRect(hx + 1, hy + AV_H - 18, 1, 4);                                              // 리본
+              b.fillStyle = "#3f8a4e"; b.fillRect(hx + 7, hy + AV_H - 10, 3, 5);                                                                                          // 꽃다발 줄기
+              b.fillStyle = "#ff8fb4"; b.fillRect(hx + 6, hy + AV_H - 14, 2, 2); b.fillRect(hx + 9, hy + AV_H - 14, 2, 2); b.fillStyle = "#ffd65c"; b.fillRect(hx + 7, hy + AV_H - 16, 3, 2);
+            }
           }
         }
       }
