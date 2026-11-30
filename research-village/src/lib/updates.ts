@@ -10,6 +10,8 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  { id: "2026-11-30-wish-chat-size", date: "11월 30일", title: "[소원] 광장 채팅방과 1:1 대화창을 － ＋ 버튼으로 줄이고 늘릴 수 있어요", body: "" },
+  { id: "2026-11-30-study-calendar", date: "11월 30일", title: "연구실 책상에 공부 달력이 생겼어요. 도서관에서 공부한 날이 칸마다 시간으로 쌓여요. ‘주민 공개’를 켜면 이웃도 볼 수 있어요", body: "" },
   { id: "2026-11-29-wish-news-comment", date: "11월 29일", title: "[소원] 마을 게시판 소식에 댓글을 달 수 있어요. 참석하는 분이 있는지 물어보세요", body: "" },
   { id: "2026-11-29-wish-no-spellcheck", date: "11월 29일", title: "[소원] 일지·연구노트·다이어리 입력칸의 빨간 맞춤법 밑줄을 껐어요", body: "" },
   { id: "2026-11-28-wish-nested-reply", date: "11월 28일", title: "[소원] 답글에도 답글을 달 수 있어요. 포스트잇 답장, 일지·화이트보드 댓글 모두 돼요", body: "" },
