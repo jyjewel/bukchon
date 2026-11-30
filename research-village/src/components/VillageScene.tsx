@@ -188,9 +188,9 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       const c = ceremonyRef.current;
       if (!c || !c.members.includes(r.user_id)) return null;
       const others = c.members.filter((id) => id !== c.guest), i = others.indexOf(r.user_id);
-      if (r.user_id === c.guest || i < 0) return { x: PLAZA.x, y: PLAZA.y + 26, visible: true };
+      if (r.user_id === c.guest || i < 0) return { x: PLAZA.x, y: PLAZA.y + 36, visible: true };
       const k = Math.floor(i / 2) + 1, side = i % 2 === 0 ? -1 : 1;
-      return { x: PLAZA.x + side * (17 * k), y: PLAZA.y + 24 + (k > 2 ? 2 : 0), visible: true };
+      return { x: PLAZA.x + side * (17 * k), y: PLAZA.y + 34 + (k > 2 ? 1 : 0), visible: true };
     };
     const targetOf = (r: Resident) => {
       const spot = partySpot(r) ?? ceremonySpot(r);
@@ -642,16 +642,16 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         // 졸업식·수상식: 두 가로등 사이에 플랜카드가 걸리고, 주인공은 메달(또는 학사모)과 꽃다발로 꾸민다
         const ce = ceremonyRef.current;
         if (ce) {
-          const ff = monFont ? "Galmuri11, sans-serif" : "sans-serif", sway = Math.round(Math.sin(tick * 0.08) * 0.6);
-          const x0 = LAMPS[0].x + 2, x1 = LAMPS[1].x - 2, yb = 118 + sway;
-          b.fillStyle = "#3a2a33"; b.fillRect(x0, yb - 1, x1 - x0, 1);                              // 걸어 둔 줄
-          b.fillStyle = "#3a2a33"; b.fillRect(x0 - 1, yb, x1 - x0 + 2, 22);                            // 현수막 테두리
-          b.fillStyle = "#fffaf0"; b.fillRect(x0, yb + 1, x1 - x0, 20);
-          b.fillStyle = "#d9303a"; b.fillRect(x0, yb + 1, x1 - x0, 2); b.fillRect(x0, yb + 19, x1 - x0, 2);   // 빨간 가장자리 띠
+          const f11 = monFont ? "Galmuri11, sans-serif" : "sans-serif", f9 = monFont ? "Galmuri9, sans-serif" : "sans-serif", sway = Math.round(Math.sin(tick * 0.08) * 0.6);
+          const x0 = LAMPS[0].x + 2, x1 = LAMPS[1].x - 2, yb = 112 + sway, bh = 26;
+          b.fillStyle = "#3a2a33"; b.fillRect(x0, yb - 1, x1 - x0, 1);                                // 걸어 둔 줄
+          b.fillStyle = "#3a2a33"; b.fillRect(x0 - 1, yb, x1 - x0 + 2, bh + 2);                       // 현수막 테두리
+          b.fillStyle = "#fffaf0"; b.fillRect(x0, yb + 1, x1 - x0, bh);
+          b.fillStyle = "#d9303a"; b.fillRect(x0, yb + 1, x1 - x0, 2); b.fillRect(x0, yb + bh - 1, x1 - x0, 2);   // 빨간 가장자리 띠
           for (let x = x0 + 4; x < x1 - 2; x += 8) { b.fillStyle = "#e8c24a"; b.fillRect(x, yb + 2, 2, 1); }
           b.save(); b.textAlign = "center"; b.textBaseline = "middle";
-          b.fillStyle = "#c0222d"; b.font = `10px ${ff}`; b.fillText(ce.heading, (x0 + x1) / 2, yb + 8);
-          b.fillStyle = "#3a2a33"; b.font = `8px ${ff}`; b.fillText(ce.sub, (x0 + x1) / 2, yb + 16);
+          b.fillStyle = "#c0222d"; b.font = `11px ${f11}`; b.fillText(ce.heading, Math.round((x0 + x1) / 2), yb + 10);
+          b.fillStyle = "#3a2a33"; b.font = `9px ${f9}`; b.fillText(ce.sub, Math.round((x0 + x1) / 2), yb + 21);
           b.restore();
           for (const k of [x0 + 1, x1 - 2]) { b.fillStyle = "#e8c24a"; b.fillRect(k, yb - 1, 2, 3); }
           // 색종이
