@@ -171,7 +171,7 @@ function EditGoal({ goal, me, residents, onClose, onSaved }: { goal: StudyGoal; 
           </div>
         )}
         <div role="group" aria-label="함께하는 사람" className="space-y-1">
-          <p className="text-sm">함께하는 사람 <span className="text-xs text-ink-soft">({me.user_id === goal.created_by ? "나" : "만든 사람"}은 빠질 수 없어요)</span></p>
+          <p className="text-sm">함께하는 사람 <span className="text-xs text-ink-soft">({me.user_id === goal.created_by ? "나는" : "만든 사람은"} 빠질 수 없어요)</span></p>
           <div className="flex flex-wrap gap-1">
             {candidates.map((r) => { const on = members.includes(r.user_id); return <button key={r.user_id} type="button" aria-pressed={on} className={`btn btn-sm ${on ? "btn-primary" : ""}`} onClick={() => setMembers(on ? members.filter((x) => x !== r.user_id) : [...members, r.user_id])}>{r.profile.display_name}</button>; })}
           </div>
