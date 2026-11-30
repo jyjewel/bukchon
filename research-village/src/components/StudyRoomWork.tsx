@@ -105,9 +105,9 @@ export default function StudyRoomWork({
             ))}
           </nav>
         )}
+        {keep && <KeepsakeCard c={keep} name={me.profile.display_name} />}
         <Window title={current.label} tone="butter" actions={<button type="button" className="btn btn-sm btn-xs" aria-pressed={focus} onClick={() => setFocus((f) => !f)}>{focus ? "집중 모드 끄기" : "집중 모드"}</button>}>
           <div className={`lab-main mx-auto ${focus ? "lab-focus max-w-[64rem]" : section === "boards" || section === "results" ? "max-w-[52rem]" : "max-w-[42rem]"}`}>
-            {keep && <div className="mb-3"><KeepsakeCard c={keep} name={me.profile.display_name} /></div>}
             {section === "tags" && <NameTags userId={me.user_id} mine />}
             {section === "calendar" && <StudyCalendar days={study.days ?? {}} userId={me.user_id} mine shared={me.profile.show_study_calendar} onSharedChanged={() => void onProfileSaved()} />}
             {section === "snacks" && <SnackBox residents={residents} myId={me.user_id} />}
