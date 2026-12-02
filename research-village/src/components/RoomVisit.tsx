@@ -20,8 +20,8 @@ import { Modal, Window } from "./ui";
 
 /** 다른 주민의 연구실 방문. 주민이 연구실 안에서 집중하고 있어도 들어가 볼 수 있다. */
 export default function RoomVisit({
-  owner, myId, residents, tab, onTab, onBack, onProfile, onGoto, villages, villageId, give, isGuest = false,
-}: { owner: Resident; myId: string; residents: Resident[]; tab: BoardTab; onTab: (t: BoardTab) => void; onBack: () => void; onProfile?: () => void; onGoto: (userId: string, villageId: string) => void; villages: VillageInfo[]; villageId: string; isGuest?: boolean; give?: { onGift: React.ComponentProps<typeof GiftBox>["onGift"] } }) {
+  owner, myId, residents, tab, onTab, onBack, onProfile, onGoto, villages, villageId, give, isGuest = false, onChat,
+}: { owner: Resident; myId: string; residents: Resident[]; tab: BoardTab; onTab: (t: BoardTab) => void; onBack: () => void; onProfile?: () => void; onGoto: (userId: string, villageId: string) => void; villages: VillageInfo[]; villageId: string; isGuest?: boolean; onChat?: () => void; give?: { onGift: React.ComponentProps<typeof GiftBox>["onGift"] } }) {
   const [giving, setGiving] = useState(false);
   const [portal, setPortal] = useState(false);
   const room = useRoom(owner.user_id, false);
@@ -39,6 +39,7 @@ export default function RoomVisit({
         <button type="button" className="btn" onClick={onBack}>◀ 마을로 돌아가기</button>
         {onProfile && <button type="button" className="btn" onClick={onProfile}>{name}의 프로필</button>}
         {isGuest && <span className="chip">친구 연구실 구경 중</span>}
+        {isGuest && onChat && <button type="button" className="btn btn-mint" onClick={onChat}>대화 신청</button>}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="contents lg:block lg:space-y-5">

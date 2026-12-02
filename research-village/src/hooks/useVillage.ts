@@ -185,7 +185,8 @@ export function useVillage(userId: string | null, accessToken: string | null) {
           ? { ...prev, [userId]: { ...prev[userId], ...patch, ...(patch.message !== undefined ? { message: patch.message.trim(), message_at: patch.message.trim() ? new Date(Date.now() + skew).toISOString() : null } : { left_at: null, last_seen_at: new Date(Date.now() + skew).toISOString() }) } }
           : prev,
       );
-      const { error } = await supabase().from("research_status").update(patch).eq("village_id", villageId).eq("user_id", userId);
+      // 지금 나는·말풍선은 내가 사는 모든 마을에 한꺼번에 적용된다
+      const { error } = await supabase().from("research_status").update(patch).eq("user_id", userId);
       if (error) void load();
     },
     [villageId, userId, skew, load],
