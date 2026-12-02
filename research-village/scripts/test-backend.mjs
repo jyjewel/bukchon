@@ -1229,6 +1229,7 @@ await t("지금 나는·말풍선은 내가 사는 모든 마을에 한꺼번에
 });
 
 await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고 수락하면 주고받는다", async () => {
+  const vo = ok(await outside[0].c.rpc("create_village", { p_name: "친구 마을" }));                                      // 친구는 자기 마을에서 알림을 받는다
   const code = ok(await outside[0].c.rpc("my_friend_code"));
   ok(await a.c.rpc("add_friend", { p_code: code }));
   const conv = ok(await a.c.rpc("request_chat_friend", { p_target: outside[0].id }));
@@ -1242,6 +1243,7 @@ await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고
   ok(await a.c.from("messages").insert({ conversation_id: conv.id, sender_id: a.id, body: "다른 마을 친구에게 안녕" }));
   assert.equal(ok(await outside[0].c.from("messages").select("body").eq("conversation_id", conv.id)).length, 1);        // 상대가 읽는다
   ok(await a.c.rpc("end_chat", { p_conv: conv.id }));
+  ok(await outside[0].c.rpc("leave_village", { p_village: vo }));
 });
 
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
