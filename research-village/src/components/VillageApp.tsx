@@ -283,6 +283,14 @@ const me = v.me!;
     await chat.reload();
     openChat((data as Conversation).id);
   };
+  /** 친구에게 대화를 신청한다(마을이 달라도 된다). 신청 중이거나 이어 가던 대화가 있으면 그 대화를 연다 */
+  const startFriendChat = async (userId: string) => {
+    setNotice("");
+    const { data, error } = await supabase().rpc("request_chat_friend", { p_target: userId });
+    if (error) return setNotice(error.message.includes("not_friend") ? "친구 사이에서만 대화를 신청할 수 있어요." : errorMessage(error));
+    await chat.reload();
+    openChat((data as Conversation).id);
+  };
   /** 지도에서 도서관·광장을 누르면 그곳으로 가고, 게시판을 누르면 소식 창이 열린다 */
   const goPlace = (p: "library" | "plaza" | "board") => {
     if (p === "board") { newsBadge.markSeen(); return setNewsOpen(true); }
@@ -505,7 +513,7 @@ const me = v.me!;
         const owner = v.residents.find((r) => r.user_id === visitId) ?? (guest && guest.user_id === visitId ? guest : undefined);
         const isGuest = Boolean(owner) && !v.residents.some((r) => r.user_id === visitId);
         return owner ? (
-          <main><RoomVisit key={owner.user_id} owner={owner} myId={me.user_id} residents={v.residents} tab={tab} onTab={setTab} onBack={() => setView("home")} onGoto={goPortal} villages={v.villages} villageId={village.id} onProfile={isGuest ? undefined : () => setSelected(owner.user_id)} give={give(owner.user_id)} isGuest={isGuest} /></main>
+          <main><RoomVisit key={owner.user_id} owner={owner} myId={me.user_id} residents={v.residents} tab={tab} onTab={setTab} onBack={() => setView("home")} onGoto={goPortal} villages={v.villages} villageId={village.id} onProfile={isGuest ? undefined : () => setSelected(owner.user_id)} give={give(owner.user_id)} isGuest={isGuest} onChat={() => void startFriendChat(owner.user_id)} /></main>
         ) : <main><Notice>이 주민은 더 이상 마을에 없어요.</Notice></main>;
       })()}
       {view === "library" && <main><LibraryView lib={lib} goals={goals} onGoalDone={() => setView("home")} villageId={village.id} me={me} residents={v.residents} isAdmin={me.role === "admin"} /></main>}

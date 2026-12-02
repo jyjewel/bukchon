@@ -1218,6 +1218,32 @@ await t("공부 달력: 시계 합계가 날짜별로 남고, 본인만 보다�
   assert.equal(ok(await m2.c.from("study_days").select("day").eq("user_id", m1.id).eq("day", "2026-11-20")).length, 0);
 });
 
+await t("지금 나는·말풍선은 내가 사는 모든 마을에 한꺼번에 적용된다", async () => {
+  const v2 = ok(await m3.c.rpc("create_village", { p_name: "일괄 시험 마을" }));
+  ok(await m3.c.from("research_status").update({ status: "focus", message: "모든 마을 말풍선" }).eq("user_id", m3.id));
+  const rows = ok(await m3.c.from("research_status").select("village_id, status, message").eq("user_id", m3.id));
+  assert.ok(rows.length >= 2);
+  assert.ok(rows.every((r) => r.status === "focus" && r.message === "모든 마을 말풍선"));                              // 마을마다 같다
+  ok(await m3.c.from("research_status").update({ status: "rest", message: "" }).eq("user_id", m3.id));
+  ok(await m3.c.rpc("leave_village", { p_village: v2 }));
+});
+
+await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고 수락하면 주고받는다", async () => {
+  const code = ok(await outside[0].c.rpc("my_friend_code"));
+  ok(await a.c.rpc("add_friend", { p_code: code }));
+  const conv = ok(await a.c.rpc("request_chat_friend", { p_target: outside[0].id }));
+  assert.equal(conv.status, "pending");
+  assert.equal(ok(await a.c.rpc("request_chat_friend", { p_target: outside[0].id })).id, conv.id);                      // 다시 눌러도 같은 대화
+  const n = ok(await outside[0].c.from("notifications").select("kind").eq("user_id", outside[0].id).eq("kind", "chat_request"));
+  assert.ok(n.length >= 1);                                                                                              // 상대에게 알림
+  assert.match((await m2.c.rpc("request_chat_friend", { p_target: outside[0].id })).error?.message ?? "", /not_friend/);   // 친구가 아니면 안 된다
+  assert.match((await a.c.rpc("request_chat_friend", { p_target: a.id })).error?.message ?? "", /invalid_target/);
+  ok(await outside[0].c.rpc("respond_chat", { p_conv: conv.id, p_accept: true }));
+  ok(await a.c.from("messages").insert({ conversation_id: conv.id, sender_id: a.id, body: "다른 마을 친구에게 안녕" }));
+  assert.equal(ok(await outside[0].c.from("messages").select("body").eq("conversation_id", conv.id)).length, 1);        // 상대가 읽는다
+  ok(await a.c.rpc("end_chat", { p_conv: conv.id }));
+});
+
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
   const at = new Date(Date.now() + 3 * 3600e3).toISOString();
   const post = ok(await m1.c.from("news_posts").insert({ village_id: village, author_id: m1.id, category: "conference", title: "일시 학회", event_at: at, place: "  규장각 세미나실 " }).select("id").single()).id;
