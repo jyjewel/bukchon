@@ -307,7 +307,9 @@ const me = v.me!;
   }, []);
   const go = (id: View) => (id === "room" ? enterRoom(false) : setView(id));
   const emptyHouses = VILLAGE_CAPACITY - v.residents.length;
-  const others = v.residents.filter((r) => r.user_id !== me.user_id);
+  // 마을 주민 목록: 나는 맨 위, 그다음 활동 중(책상·도서관·광장) → 집중 연구 → 오프라인 순. 같은 줄 안에서는 들어온 순서 그대로
+  const rank = (r: Resident) => (r.shown === "offline" ? 2 : r.shown === "focus" ? 1 : 0);
+  const others = v.residents.filter((r) => r.user_id !== me.user_id).sort((a, b) => rank(a) - rank(b));
   const meRes = v.residents.find((r) => r.user_id === me.user_id);
   const listed = meRes ? [meRes, ...others] : others;
 
