@@ -10,6 +10,7 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  { id: "2026-12-07-wish-diary-rename", date: "12월 7일", title: "[소원] 일지와 이름이 비슷했던 ‘다이어리’를 ‘생각타래’로 바꿨어요. 쓰는 방법과 쓴 글은 그대로예요", body: "" },
   { id: "2026-12-03-wish-resident-order", date: "12월 3일", title: "[소원] 마을 주민 목록에서 접속 중인 이웃이 위로, 오프라인은 아래로 정렬돼요", body: "" },
   { id: "2026-12-02-wish-bulk-status", date: "12월 2일", title: "[소원] ‘지금 나는’과 ‘오늘의 말풍선’이 내가 사는 모든 마을에 한꺼번에 적용돼요", body: "" },
   { id: "2026-12-02-wish-friend-chat", date: "12월 2일", title: "[소원] 친구가 되면 마을이 달라도 대화를 신청할 수 있어요. 친구 연구실을 구경할 때 ‘대화 신청’을 눌러 보세요", body: "" },
