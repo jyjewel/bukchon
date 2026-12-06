@@ -513,17 +513,49 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
       rect(g, x + 1, 43, 5, 3, "#fffdf8"); rect(g, x + 1, 44, 5, 1, "#e0383f"); rect(g, x + 1, 42, 5, 1, "#d4421f"); px(g, x + 2, 41, "#f2683a"); px(g, x + 4, 41, "#f2683a"); px(g, x + 3, 40, "#d4421f"); rect(g, x + 5, 39, 1, 3, "#c9a24e");
     } else if (k === "americano") {
       rect(g, x, 41, 4, 5, "#e9f2f7"); rect(g, x, 42, 4, 3, "#4a2c1c"); px(g, x + 1, 43, "#f4fbff"); rect(g, x + 2, 38, 1, 4, "#2f2a3a");
-    } else if (["ssanghwa", "espresso", "yuja", "moonwalk", "hibiscus", "mandu", "cheesecake", "jerky", "cupramen", "strawshake", "gimbap"].includes(k)) {
-      // 새 음료·간식: 고르는 그림을 줄여 책상 위에 올린다
-      const t = eatGrid(k);
-      if (t) stamp(g, t, x, 46 - t.h);
+    } else if (k === "ssanghwa") {
+      // 쌍화차: 크림색 머그에 짙은 갈색 차, 김
+      rect(g, x, 42, 5, 4, "#d9c9a8"); rect(g, x, 42, 5, 1, "#6b3a24"); px(g, x + 1, 42, "#8a4a2c"); px(g, x + 5, 43, "#d9c9a8"); px(g, x + 5, 44, "#d9c9a8"); px(g, x + 3, 43, "#b8a57e");
+      px(g, x + 1, 40, "#ffffff"); px(g, x + 2, 39, "#f0f0f6");
+    } else if (k === "espresso") {
+      // 에스프레소: 작은 흰 잔과 받침
+      rect(g, x, 43, 4, 2, "#ffffff"); rect(g, x, 43, 4, 1, "#4a2c1c"); px(g, x + 4, 43, "#ffffff"); rect(g, x - 1, 45, 7, 1, "#e6dfd0");
+      px(g, x + 1, 41, "#ffffff"); px(g, x + 2, 40, "#f0f0f6");
+    } else if (k === "yuja") {
+      // 유자차: 유리 머그에 노란 차와 유자 조각
+      rect(g, x, 42, 5, 4, "#e9f2f7"); rect(g, x, 43, 5, 3, "#f2c94a"); rect(g, x, 42, 5, 1, "#ffe58a"); px(g, x + 3, 44, "#fff2a8"); px(g, x + 5, 43, "#e9f2f7"); px(g, x + 5, 44, "#e9f2f7");
+      px(g, x + 1, 40, "#ffffff"); px(g, x + 2, 39, "#f0f0f6");
+    } else if (k === "moonwalk") {
+      // 달빛걷기: 남색 머그에 노란 초승달
+      rect(g, x, 42, 5, 4, "#26306a"); rect(g, x, 42, 5, 1, "#3d4a9a"); px(g, x + 2, 43, "#ffd23f"); px(g, x + 2, 44, "#ffd23f"); px(g, x + 3, 44, "#ffd23f"); px(g, x + 5, 43, "#26306a"); px(g, x + 5, 44, "#26306a");
+      px(g, x + 1, 40, "#ffffff"); px(g, x + 2, 39, "#f0f0f6");
+    } else if (k === "hibiscus") {
+      // 히비스커스: 투명 컵에 붉은 차, 빨대에 꽃
+      rect(g, x, 41, 4, 5, "#e9f2f7"); rect(g, x, 42, 4, 3, "#c2184a"); px(g, x + 1, 43, "#f06a8a"); rect(g, x + 2, 38, 1, 4, "#ffffff"); px(g, x + 3, 38, "#ff4d6d"); px(g, x + 3, 37, "#ff4d6d");
+    } else if (k === "strawshake") {
+      // 딸기 쉐이크: 분홍 쉐이크에 휘핑크림과 딸기, 빨대
+      rect(g, x, 42, 4, 4, "#e9f2f7"); rect(g, x, 43, 4, 3, "#ff9eb8"); rect(g, x, 41, 4, 1, "#fffafc"); px(g, x + 1, 40, "#e8244d"); px(g, x + 2, 40, "#fffafc"); rect(g, x + 3, 38, 1, 3, "#ffffff"); px(g, x + 1, 44, "#d94a72");
+    } else if (k === "mandu") {
+      // 손만두: 찜기 위에 만두 세 알, 김
+      rect(g, x, 45, 6, 1, "#c9a24e"); for (let j = 0; j < 3; j++) { rect(g, x + j * 2, 43, 2, 2, "#fffaf0"); px(g, x + j * 2, 42, "#fffaf0"); }
+      px(g, x + 1, 40, "#ffffff"); px(g, x + 3, 39, "#f0f0f6");
+    } else if (k === "cheesecake") {
+      // 치즈케이크: 노란 속살, 갈색 받침, 블루베리
+      rect(g, x, 42, 6, 2, "#fbeaa0"); rect(g, x, 44, 6, 1, "#f0cf6a"); rect(g, x, 45, 6, 1, "#a8693a"); px(g, x + 1, 41, "#3a4fa0"); px(g, x + 4, 41, "#3a4fa0");
+    } else if (k === "jerky") {
+      // 육포: 붉은 갈색 육포 세 장을 끈으로 묶어서
+      rect(g, x, 42, 6, 1, "#a14c32"); rect(g, x + 1, 43, 6, 1, "#8a3a26"); rect(g, x, 44, 6, 1, "#a14c32"); rect(g, x + 3, 41, 1, 5, "#d9c27a");
+    } else if (k === "cupramen") {
+      // 컵라면: 빨간 컵에 노란 띠, 하얀 뚜껑, 젓가락, 김
+      rect(g, x, 41, 5, 1, "#fffaf0"); rect(g, x, 42, 5, 1, "#e0383f"); rect(g, x, 43, 5, 1, "#ffd23f"); rect(g, x + 1, 44, 3, 2, "#e0383f"); px(g, x + 3, 39, "#c9a24e"); px(g, x + 4, 40, "#c9a24e");
+      px(g, x + 1, 39, "#ffffff"); px(g, x + 1, 38, "#f0f0f6");
+    } else if (k === "gimbap") {
+      // 김밥: 접시에 놓인 단면 두 알
+      rect(g, x, 45, 7, 1, "#ffffff"); for (let j = 0; j < 2; j++) { rect(g, x + j * 3, 42, 3, 3, "#26302a"); px(g, x + j * 3 + 1, 43, j ? "#e8708a" : "#f5c82e"); px(g, x + j * 3 + 1, 42, "#fbfbf2"); px(g, x + j * 3 + 1, 44, "#3f9a3a"); }
     } else {
       rect(g, x, 44, 6, 2, "#ffffff"); disc(g, x + 2, 43, 1.5, 1.5, "#e0a45c"); disc(g, x + 4, 43, 1.5, 1.5, "#c98a4e"); px(g, x + 2, 42, "#7a4a2a");
     }
   });
-  rect(g, 87, 44, 5, 2, "#5a5568"); rect(g, 89, 36, 1, 8, "#5a5568"); rect(g, 85, 35, 5, 1, "#5a5568");
-  rect(g, 82, 36, 6, 3, opts.studying ? "#ffe07a" : "#e9e2c8"); rect(g, 81, 39, 8, 1, "#5a5568");
-  if (opts.studying) for (let y = 40; y < 46; y++) for (let x = 80 - (y - 40); x < 90; x++) if ((x + y) % 2 === 0 && hash(x, y) > 0.2) px(g, x, y, "#fff4bf");
 
   // 학회 뱃지 보관함: 오른쪽 바닥에 선 작은 진열장(받은 뱃지가 있을 때만)
 
