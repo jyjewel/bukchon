@@ -106,14 +106,18 @@ export function treatGrid(kind: TreatId): Grid {
     disc(g, 9, 1, 1.5, 1, "#e8244d"); px(g, 9, 0, "#3f9a3a");
     rect(g, 13, 0, 1, 8, "#ffffff"); rect(g, 13, 2, 1, 1, "#e8244d"); rect(g, 13, 5, 1, 1, "#e8244d");
   } else if (kind === "gimbap") {
-    // 김밥: 접시 위에 썰어 놓은 김밥 세 알(검은 김 테두리, 흰 밥, 색색 속)
-    rect(g, 1, 11, 16, 3, "#f4efe4"); rect(g, 1, 13, 16, 1, "#d6cdb8");
-    const roll = (x: number, y: number) => {
-      disc(g, x + 2, y + 2, 2.6, 1, "#26302a"); disc(g, x + 2, y + 2, 1.9, 1, "#fbfbf2");
-      px(g, x + 1, y + 1, "#f2a21a"); px(g, x + 2, y + 2, "#e0383f"); px(g, x + 3, y + 1, "#4aa044"); px(g, x + 1, y + 3, "#4aa044"); px(g, x + 3, y + 3, "#f2a21a");
+    // 김밥: 썰어 놓은 단면 세 알(검은 김 테두리, 흰 밥, 노랑·주황·초록·분홍 속)
+    const slice = (cx: number, cy: number) => {
+      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) {
+        const d = Math.hypot(x, y);
+        if (d <= 3.6) px(g, cx + x, cy + y, "#26302a");
+        if (d <= 2.7) px(g, cx + x, cy + y, "#fbfbf2");
+      }
+      const f: [number, number, string][] = [[-1, -1, "#f5c82e"], [0, -1, "#f5c82e"], [1, 0, "#f08a24"], [-1, 1, "#e8708a"], [0, 1, "#e8708a"], [1, -1, "#3f9a3a"], [-2, 0, "#3f9a3a"], [1, 1, "#d9c27a"]];
+      for (const [dx, dy, c] of f) px(g, cx + dx, cy + dy, c);
+      px(g, cx + 2, cy - 1, "#e6e2cf");
     };
-    roll(1, 5); roll(6, 5); roll(11, 5); roll(3, 1); roll(9, 1);
-    rect(g, 2, 11, 14, 1, "#e6dfcc");
+    slice(5, 4); slice(13, 4); slice(9, 10);
   } else if (kind === "cupramen") {
     // 컵라면: 빨간 종이컵에 노란 띠, 반쯤 열린 하얀 뚜껑, 나무젓가락과 김
     for (let y = 6; y <= 13; y++) { const inset = Math.floor((y - 6) / 2); rect(g, 3 + inset, y, 12 - inset * 2, 1, y === 9 || y === 10 ? "#ffd23f" : "#e0383f"); }
