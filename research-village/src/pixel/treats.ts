@@ -5,8 +5,8 @@ import { snackGrid, type SnackId } from "./snacks";
 export const TREAT_W = 18;
 export const TREAT_H = 15;
 export type TreatId =
-  | "vinchaud" | "ssanghwa" | "beer" | "espresso" | "americano" | "yuja" | "moonwalk" | "hibiscus"
-  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "cheesecake" | "jerky" | "cupramen";
+  | "vinchaud" | "ssanghwa" | "beer" | "espresso" | "americano" | "yuja" | "moonwalk" | "hibiscus" | "strawshake"
+  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "cheesecake" | "jerky" | "cupramen" | "gimbap";
 
 const G = "#e9f2f7";   // 유리
 const GS = "#c4d9e6";  // 유리 그늘
@@ -98,6 +98,22 @@ export function treatGrid(kind: TreatId): Grid {
     rect(g, 2, 8, 14, 1, "#e8c660"); rect(g, 3, 7, 1, 1, "#e8c660");
     for (const [x, y] of [[6, 2], [9, 3], [11, 2]] as [number, number][]) { disc(g, x, y, 1, 1, "#3a4fa0"); px(g, x, y - 1, "#6a82d4"); }
     px(g, 7, 10, "#f0cf6a"); px(g, 12, 9, "#f0cf6a");
+  } else if (kind === "strawshake") {
+    // 딸기 쉐이크: 분홍 쉐이크, 휘핑크림과 딸기, 빨대
+    rect(g, 4, 5, 10, 9, G); rect(g, 4, 12, 10, 2, GS); rect(g, 5, 6, 8, 7, "#ff9eb8"); rect(g, 5, 6, 8, 2, "#ffc2d2"); rect(g, 5, 11, 8, 2, "#f27b9c");
+    px(g, 7, 9, "#d94a72"); px(g, 10, 10, "#d94a72"); px(g, 9, 8, "#fff");
+    rect(g, 4, 3, 10, 2, "#fffafc"); rect(g, 6, 2, 6, 1, "#fffafc"); rect(g, 7, 1, 4, 1, "#ffffff");
+    disc(g, 9, 1, 1.5, 1, "#e8244d"); px(g, 9, 0, "#3f9a3a");
+    rect(g, 13, 0, 1, 8, "#ffffff"); rect(g, 13, 2, 1, 1, "#e8244d"); rect(g, 13, 5, 1, 1, "#e8244d");
+  } else if (kind === "gimbap") {
+    // 김밥: 접시 위에 썰어 놓은 김밥 세 알(검은 김 테두리, 흰 밥, 색색 속)
+    rect(g, 1, 11, 16, 3, "#f4efe4"); rect(g, 1, 13, 16, 1, "#d6cdb8");
+    const roll = (x: number, y: number) => {
+      disc(g, x + 2, y + 2, 2.6, 1, "#26302a"); disc(g, x + 2, y + 2, 1.9, 1, "#fbfbf2");
+      px(g, x + 1, y + 1, "#f2a21a"); px(g, x + 2, y + 2, "#e0383f"); px(g, x + 3, y + 1, "#4aa044"); px(g, x + 1, y + 3, "#4aa044"); px(g, x + 3, y + 3, "#f2a21a");
+    };
+    roll(1, 5); roll(6, 5); roll(11, 5); roll(3, 1); roll(9, 1);
+    rect(g, 2, 11, 14, 1, "#e6dfcc");
   } else if (kind === "cupramen") {
     // 컵라면: 빨간 종이컵에 노란 띠, 반쯤 열린 하얀 뚜껑, 나무젓가락과 김
     for (let y = 6; y <= 13; y++) { const inset = Math.floor((y - 6) / 2); rect(g, 3 + inset, y, 12 - inset * 2, 1, y === 9 || y === 10 ? "#ffd23f" : "#e0383f"); }
@@ -123,5 +139,5 @@ export function treatGrid(kind: TreatId): Grid {
   return out;
 }
 
-export const TREAT_DRINKS: TreatId[] = ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus"];
-export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen"];
+export const TREAT_DRINKS: TreatId[] = ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "strawshake"];
+export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen", "gimbap"];
