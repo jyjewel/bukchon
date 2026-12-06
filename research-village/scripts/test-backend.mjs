@@ -1246,6 +1246,12 @@ await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고
   ok(await outside[0].c.rpc("leave_village", { p_village: vo }));
 });
 
+await t("새 건네기 메뉴: 음료 8가지·간식 7가지가 모두 건네지고, 목록에 없는 건 안 된다", async () => {
+  for (const kind of ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky"])
+    ok(await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: kind, p_note: "" }));
+  assert.ok((await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: "pizza", p_note: "" })).error);
+});
+
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
   const at = new Date(Date.now() + 3 * 3600e3).toISOString();
   const post = ok(await m1.c.from("news_posts").insert({ village_id: village, author_id: m1.id, category: "conference", title: "일시 학회", event_at: at, place: "  규장각 세미나실 " }).select("id").single()).id;

@@ -5,11 +5,13 @@ import { giftOf } from "@/lib/social";
 import { relativeTime } from "@/lib/time";
 import { snackGrid, type SnackId } from "@/pixel/snacks";
 import { tteokGrid, type TteokId } from "@/pixel/tteok";
+import { treatGrid, TREAT_DRINKS, TREAT_SNACKS, type TreatId } from "@/pixel/treats";
 import type { Resident } from "@/lib/types";
 import PixelArt from "./PixelArt";
 
 const SNACKS = ["mochi", "yakgwa", "tangerine", "apple", "minishell", "bungeoppang", "cupbokki", "haribo", "stollen", "cookie", "buche"];   // 미니쉘은 예전에 받은 것을 보여 주려고 남겨 둔다
 const TTEOKS = ["siru", "rainbow", "songpyeon"];
+const TREATS: string[] = [...TREAT_DRINKS, ...TREAT_SNACKS];   // 지금 건네기 메뉴의 음료·간식(그림이 모두 있다)
 const KEEP_MS = 3 * 86400_000;
 interface Row { id: string; kind: string; from_user: string; note: string; created_at: string }
 interface Note { id: string; kind: string; from_user: string | null; note: string; created_at: string; gift_id: string | null }
@@ -17,7 +19,7 @@ interface Note { id: string; kind: string; from_user: string | null; note: strin
 /** 간식 상자: 이웃이 건네 준 커피·간식을 모두 모아 보여 준다(책상 위에는 하루만 올라가지만 여기엔 남는다) */
 export default function SnackBox({ residents, myId }: { residents: Resident[]; myId: string }) {
   const [rows, setRows] = useState<Row[] | null>(null);
-  const arts = useMemo(() => ({ ...Object.fromEntries(SNACKS.map((k) => [k, snackGrid(k as SnackId)])), ...Object.fromEntries(TTEOKS.map((k) => [k, tteokGrid(k as TteokId)])) }), []);
+  const arts = useMemo(() => ({ ...Object.fromEntries(SNACKS.map((k) => [k, snackGrid(k as SnackId)])), ...Object.fromEntries(TTEOKS.map((k) => [k, tteokGrid(k as TteokId)])), ...Object.fromEntries(TREATS.map((k) => [k, treatGrid(k as TreatId)])) }), []);
   const [now] = useState(() => Date.now());
   useEffect(() => {
     let alive = true;
@@ -72,8 +74,8 @@ export default function SnackBox({ residents, myId }: { residents: Resident[]; m
   const who = (id: string) => residents.find((r) => r.user_id === id)?.profile.display_name ?? "이웃마을 주민";
   const counts = new Map<string, number>();
   rows?.forEach((r) => counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1));
-  const icon = (kind: string) => SNACKS.includes(kind) || TTEOKS.includes(kind) ? <PixelArt art={arts[kind]} scale={2} label={`${giftOf(kind)?.label ?? "간식"} 도트 그림`} /> : <span aria-hidden className="text-2xl">{giftOf(kind)?.icon ?? "🎁"}</span>;
-  const smallIcon = (kind: string) => SNACKS.includes(kind) || TTEOKS.includes(kind) ? <PixelArt art={arts[kind]} scale={1} label={`${giftOf(kind)?.label ?? "간식"} 아이콘`} /> : <span aria-hidden className="text-sm leading-none">{giftOf(kind)?.icon ?? "🎁"}</span>;
+  const icon = (kind: string) => TREATS.includes(kind) || SNACKS.includes(kind) || TTEOKS.includes(kind) ? <PixelArt art={arts[kind]} scale={2} label={`${giftOf(kind)?.label ?? "간식"} 도트 그림`} /> : <span aria-hidden className="text-2xl">{giftOf(kind)?.icon ?? "🎁"}</span>;
+  const smallIcon = (kind: string) => TREATS.includes(kind) || SNACKS.includes(kind) || TTEOKS.includes(kind) ? <PixelArt art={arts[kind]} scale={1} label={`${giftOf(kind)?.label ?? "간식"} 아이콘`} /> : <span aria-hidden className="text-sm leading-none">{giftOf(kind)?.icon ?? "🎁"}</span>;
   return (
     <section aria-label="간식 상자">
       <div className="space-y-3 p-3">
