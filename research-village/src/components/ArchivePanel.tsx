@@ -12,7 +12,7 @@ export interface OpenTarget { kind: Kind; key: string }
 interface Doc { kind: Kind; key: string; date: string; title: string; label: string; body: string }
 interface Trashed { id: string; kind: Kind; title: string; category: string; body: string; extra: Record<string, unknown>; created_at: string }
 
-const KIND_LABEL: Record<Kind, string> = { journal: "일지", note: "연구노트", diary: "다이어리" };
+const KIND_LABEL: Record<Kind, string> = { journal: "일지", note: "연구노트", diary: "생각타래" };
 const EXPORT_KEY = "rv.lastExport";
 const RESTORED_KEY = "rv.restoredRevisions";
 
@@ -103,8 +103,8 @@ export default function ArchivePanel({ userId, onOpen }: { userId: string; onOpe
       const r = await buildExport(userId, { ...exp, from: xFrom || undefined, to: xTo || undefined });
       const total = r.counts.journal + r.counts.notes + r.counts.diary;
       if (total === 0) { setMsg("내보낼 글이 없어요."); return; }
-      if (mode === "download") { downloadText(`연구기록-${todayStamp()}.md`, r.text); writeLS(EXPORT_KEY, new Date().toISOString()); setLastExport(new Date().toISOString()); setStale(false); setMsg(`일지 ${r.counts.journal} · 연구노트 ${r.counts.notes} · 다이어리 ${r.counts.diary}개를 내려받았어요.`); }
-      else setMsg((await copyText(r.text)) ? `일지 ${r.counts.journal} · 연구노트 ${r.counts.notes} · 다이어리 ${r.counts.diary}개를 복사했어요.` : "복사하지 못했어요. 내려받기를 써 주세요.");
+      if (mode === "download") { downloadText(`연구기록-${todayStamp()}.md`, r.text); writeLS(EXPORT_KEY, new Date().toISOString()); setLastExport(new Date().toISOString()); setStale(false); setMsg(`일지 ${r.counts.journal} · 연구노트 ${r.counts.notes} · 생각타래 ${r.counts.diary}개를 내려받았어요.`); }
+      else setMsg((await copyText(r.text)) ? `일지 ${r.counts.journal} · 연구노트 ${r.counts.notes} · 생각타래 ${r.counts.diary}개를 복사했어요.` : "복사하지 못했어요. 내려받기를 써 주세요.");
     } catch (e) { setMsg(e instanceof Error ? e.message : "내보내지 못했어요"); } finally { setBusy(false); }
   };
 
@@ -117,7 +117,7 @@ export default function ArchivePanel({ userId, onOpen }: { userId: string; onOpe
     if (error) return setMsg(error.message);
     writeLS(RESTORED_KEY, [...(readLS(RESTORED_KEY) ?? "").split(",").filter(Boolean), t.id].join(","));
     setTrash((l) => (l ?? []).filter((x) => x.id !== t.id));
-    setMsg("되살렸어요. 연구노트/다이어리 목록에서 확인해 보세요.");
+    setMsg("되살렸어요. 연구노트/생각타래 목록에서 확인해 보세요.");
     void load();
   };
 
@@ -128,7 +128,7 @@ export default function ArchivePanel({ userId, onOpen }: { userId: string; onOpe
       <section className="space-y-2" aria-label="글 찾기">
         <h3 className="label">내 글에서 찾기</h3>
         <label className="sr-only" htmlFor="ar-q">찾을 말</label>
-        <input id="ar-q" className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="일지·연구노트·다이어리에서 단어를 찾아요 (예: 방각본)" autoComplete="off" />
+        <input id="ar-q" className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="일지·연구노트·생각타래에서 단어를 찾아요 (예: 방각본)" autoComplete="off" />
         <div className="flex flex-wrap items-center gap-1.5">
           {(["journal", "note", "diary"] as Kind[]).map((k) => (
             <button key={k} type="button" aria-pressed={kinds.includes(k)} className={`btn btn-sm ${kinds.includes(k) ? "btn-primary" : ""}`} onClick={() => toggleKind(k)}>{KIND_LABEL[k]}</button>
@@ -152,10 +152,10 @@ export default function ArchivePanel({ userId, onOpen }: { userId: string; onOpe
 
       <section className="dotted space-y-2 pt-3" aria-label="텍스트로 내보내기">
         <h3 className="label">텍스트로 내보내기</h3>
-        <p className="text-xs text-ink-soft">내 일지·연구노트·다이어리를 하나의 텍스트(.md) 파일로 받아요. 워드·메모장·한글 어디서든 열 수 있어요. 글 하나만 받으려면 각 글 아래의 ‘텍스트로 받기’를 쓰세요.</p>
+        <p className="text-xs text-ink-soft">내 일지·연구노트·생각타래를 하나의 텍스트(.md) 파일로 받아요. 워드·메모장·한글 어디서든 열 수 있어요. 글 하나만 받으려면 각 글 아래의 ‘텍스트로 받기’를 쓰세요.</p>
         {stale && <Notice kind="info">{lastExport ? "최근 한 달 동안 전체를 내려받지 않았어요." : "아직 전체를 내려받은 적이 없어요."} 중요한 기록은 가끔 내려받아 두면 더 안전해요.</Notice>}
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          {([["journal", "일지"], ["notes", "연구노트"], ["diary", "다이어리"]] as const).map(([k, label]) => (
+          {([["journal", "일지"], ["notes", "연구노트"], ["diary", "생각타래"]] as const).map(([k, label]) => (
             <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={exp[k]} onChange={() => setExp((e) => ({ ...e, [k]: !e[k] }))} /> {label}</label>
           ))}
           <label className="flex items-center gap-1 text-xs">기간 <input aria-label="내보내기 시작일" type="date" className="input !w-auto" value={xFrom} onChange={(e) => setXFrom(e.target.value)} /> ~ <input aria-label="내보내기 종료일" type="date" className="input !w-auto" value={xTo} onChange={(e) => setXTo(e.target.value)} /> <span className="text-ink-soft">(비우면 전체)</span></label>
@@ -169,7 +169,7 @@ export default function ArchivePanel({ userId, onOpen }: { userId: string; onOpe
 
       <section className="dotted space-y-2 pt-3" aria-label="삭제한 글 보관함">
         <h3 className="label">삭제한 글 보관함</h3>
-        <p className="text-xs text-ink-soft">지운 연구노트·다이어리는 여기에 남아 있어요. 되살리면 새 글로 다시 생겨요.</p>
+        <p className="text-xs text-ink-soft">지운 연구노트·생각타래는 여기에 남아 있어요. 되살리면 새 글로 다시 생겨요.</p>
         {trash === null && <p className="text-sm text-ink-soft">불러오는 중…</p>}
         {trash && trash.length === 0 && <p className="text-sm text-ink-soft">지운 글이 없어요.</p>}
         <ul className="space-y-1">

@@ -49,7 +49,7 @@ export async function fetchAll<T>(build: (from: number, to: number) => PromiseLi
 export interface ExportOptions { journal: boolean; notes: boolean; diary: boolean; from?: string; to?: string }
 export interface ExportResult { text: string; counts: { journal: number; notes: number; diary: number } }
 
-/** 일지·연구노트·다이어리를 하나의 마크다운 문서로 만든다 (날짜 범위는 선택) */
+/** 일지·연구노트·생각타래를 하나의 마크다운 문서로 만든다 (날짜 범위는 선택) */
 export async function buildExport(userId: string, opt: ExportOptions): Promise<ExportResult> {
   const sb = supabase();
   const parts: string[] = [];
@@ -79,7 +79,7 @@ export async function buildExport(userId: string, opt: ExportOptions): Promise<E
     const list = rows.filter((x) => inRange(x.created_at.slice(0, 10)));
     counts.diary = list.length;
     const kindName: Record<string, string> = { daily: "일상", reading: "독서 기록", progress: "연구 진행", writing: "논문 작성" };
-    if (list.length) parts.push("# 다이어리\n\n" + list.map((x) => `## ${x.created_at.slice(0, 10)} · ${kindName[x.kind] ?? x.kind}${x.title ? ` · ${x.title}` : ""}\n\n${x.body.trim()}${x.link_url ? `\n\n링크: ${x.link_url}` : ""}\n`).join("\n"));
+    if (list.length) parts.push("# 생각타래\n\n" + list.map((x) => `## ${x.created_at.slice(0, 10)} · ${kindName[x.kind] ?? x.kind}${x.title ? ` · ${x.title}` : ""}\n\n${x.body.trim()}${x.link_url ? `\n\n링크: ${x.link_url}` : ""}\n`).join("\n"));
   }
   const head = `<!-- 연구자 마을 기록 내보내기 · ${new Date().toLocaleString("ko-KR")} -->\n\n`;
   return { text: head + parts.join("\n\n---\n\n"), counts };

@@ -59,7 +59,7 @@ export function SantaCard({ row, name, onClose }: { row: XmasRow; name: string; 
   const lines = [
     s.logs ? `연구 일지를 ${s.logs}번 쓰셨고` : "",
     s.notes ? `연구노트를 ${s.notes}편 남기셨고` : "",
-    s.diary ? `다이어리를 ${s.diary}번 쓰셨고` : "",
+    s.diary ? `생각타래를 ${s.diary}번 쓰셨고` : "",
     s.goals ? `함께 공부한 목표를 ${s.goals}번 이루셨고` : "",
     s.wishes ? `소원구슬에 ${s.wishes}번 마을을 위한 소원을 빌어 주셨고` : "",
   ].filter(Boolean);

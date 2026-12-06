@@ -35,7 +35,7 @@ export type Section = "journal" | "notes" | "diary" | "boards" | "results" | "ta
 const SECTIONS: { id: Section; label: string }[] = [
   { id: "journal", label: "오늘의 일지" },
   { id: "notes", label: "연구노트" },
-  { id: "diary", label: "다이어리" },
+  { id: "diary", label: "생각타래" },
   { id: "boards", label: "화이트보드" },
   { id: "results", label: "연구 성과" },
   { id: "tags", label: "뱃지 보관함" },
