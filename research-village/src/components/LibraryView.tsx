@@ -15,6 +15,7 @@ import StudySchedules from "./StudySchedules";
 import { Notice, Window } from "./ui";
 import LibraryHall, { type HallPanel } from "./LibraryHall";
 import { useLibraryDesk } from "@/hooks/useLibraryDesk";
+import RaccoonTreat from "./RaccoonTreat";
 
 type Lib = ReturnType<typeof useLibrary>;
 const SPINES = ["#e0605a", "#5f8fd6", "#f2c64e", "#62b866", "#b08ae0", "#f0994a", "#f7a8bf", "#6ccfc2"];
@@ -158,6 +159,7 @@ export default function LibraryView({
 
   return (
     <div className="mx-auto max-w-[1040px] space-y-4">
+      <RaccoonTreat />
       {error && <Notice kind="error">{error}</Notice>}
       {desk.error && <Notice kind="error">{desk.error}</Notice>}
       <section className="window overflow-hidden" aria-label="도서관">

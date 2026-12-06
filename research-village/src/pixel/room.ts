@@ -4,6 +4,7 @@ import { ACHIEVEMENT_KINDS } from "@/lib/constants";
 import { DEFAULT_LAB_STYLE } from "@/lib/labStyle";
 import { SPINE_COLORS, type SpineColor } from "./shelf";
 import { avatarGrid } from "./avatar";
+import { eatGrid } from "./eat";
 import { babyFrame, poodleFrame, wichuSprite } from "./pets";
 import { miniBadgeGrid } from "./badges";
 import { disc, get, grid, hash, outline, px, rect, rng, shade, stamp, type Grid } from "./core";
@@ -512,6 +513,10 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
       rect(g, x + 1, 43, 5, 3, "#fffdf8"); rect(g, x + 1, 44, 5, 1, "#e0383f"); rect(g, x + 1, 42, 5, 1, "#d4421f"); px(g, x + 2, 41, "#f2683a"); px(g, x + 4, 41, "#f2683a"); px(g, x + 3, 40, "#d4421f"); rect(g, x + 5, 39, 1, 3, "#c9a24e");
     } else if (k === "americano") {
       rect(g, x, 41, 4, 5, "#e9f2f7"); rect(g, x, 42, 4, 3, "#4a2c1c"); px(g, x + 1, 43, "#f4fbff"); rect(g, x + 2, 38, 1, 4, "#2f2a3a");
+    } else if (["ssanghwa", "espresso", "yuja", "moonwalk", "hibiscus", "mandu", "cheesecake", "jerky", "cupramen"].includes(k)) {
+      // 새 음료·간식: 고르는 그림을 줄여 책상 위에 올린다
+      const t = eatGrid(k);
+      if (t) stamp(g, t, x, 46 - t.h);
     } else {
       rect(g, x, 44, 6, 2, "#ffffff"); disc(g, x + 2, 43, 1.5, 1.5, "#e0a45c"); disc(g, x + 4, 43, 1.5, 1.5, "#c98a4e"); px(g, x + 2, 42, "#7a4a2a");
     }
