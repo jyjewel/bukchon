@@ -10,9 +10,9 @@ export interface ServerDoc<F> { fields: F; rev: number }
 export interface AutosaveOptions<F extends Record<string, unknown>> {
   userId: string;
   kind: "journal" | "note" | "diary";
-  /** 임시 보관 이름: 일지는 날짜, 노트·다이어리는 글 id (아직 없으면 'new') */
+  /** 임시 보관 이름: 일지는 날짜, 노트·생각타래는 글 id (아직 없으면 'new') */
   docKey: string;
-  /** 이력 함수에 넘길 키(일지는 날짜, 노트·다이어리는 글 id). 글이 아직 없으면 null */
+  /** 이력 함수에 넘길 키(일지는 날짜, 노트·생각타래는 글 id). 글이 아직 없으면 null */
   snapshotKey: (id: string | null) => string | null;
   initial: { fields: F; id: string | null; rev: number | null };
   persist: (fields: F, id: string | null, rev: number | null) => Promise<PersistResult>;

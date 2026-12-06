@@ -127,7 +127,7 @@ function AdminPanel({ village, residents, myId, reload }: { village: Village; re
                 <span className="flex-1 truncate">{r.slot + 1}번 연구실 · {r.profile.display_name}{r.role === "admin" && " "}</span>
                 {r.user_id !== myId && (
                   <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => {
-                    if (window.confirm(`${r.profile.display_name} 님을 마을에서 내보낼까요? 이 마을에 남긴 다이어리도 함께 지워져요.`)) {
+                    if (window.confirm(`${r.profile.display_name} 님을 마을에서 내보낼까요? 이 마을에 남긴 생각타래도 함께 지워져요.`)) {
                       void act(() => supabase().rpc("remove_member", { p_village: village.id, p_user: r.user_id }), "주민을 내보냈어요.");
                     }
                   }}>내보내기</button>
@@ -171,13 +171,13 @@ export default function SettingsView({
     URL.revokeObjectURL(a.href);
   };
   const leave = async () => {
-    if (!window.confirm("정말 이 마을을 떠날까요? 이 마을의 집이 비고 대화 기록이 지워져요. 내 연구실·다이어리·일지는 그대로 남아요.")) return;
+    if (!window.confirm("정말 이 마을을 떠날까요? 이 마을의 집이 비고 대화 기록이 지워져요. 내 연구실·생각타래·일지는 그대로 남아요.")) return;
     const { error } = await supabase().rpc("leave_village", { p_village: village.id });
     if (error) return setError(errorMessage(error));
     await reloadVillage();
   };
   const deleteAccount = async () => {
-    if (window.prompt("계정과 모든 기록(다이어리·일지·연구노트)이 영구히 지워져요. 계속하려면 ‘삭제’라고 입력해 주세요.") !== "삭제") return;
+    if (window.prompt("계정과 모든 기록(생각타래·일지·연구노트)이 영구히 지워져요. 계속하려면 ‘삭제’라고 입력해 주세요.") !== "삭제") return;
     const { error } = await supabase().rpc("delete_account");
     if (error) return setError(errorMessage(error));
     await supabase().auth.signOut({ scope: "local" });

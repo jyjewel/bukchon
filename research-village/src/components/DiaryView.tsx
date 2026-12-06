@@ -10,7 +10,7 @@ import { Notice } from "./ui";
 
 const safeLink = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
 
-/** 내 연구실 안의 다이어리. 쓴 글은 항상 나만 볼 수 있다. */
+/** 내 연구실 안의 생각타래. 쓴 글은 항상 나만 볼 수 있다. */
 export default function DiaryPanel({
   myId, entries, loaded, reload, openId,
 }: { myId: string; entries: DiaryEntry[]; loaded: boolean; reload: () => Promise<void>; openId?: string }) {
@@ -139,7 +139,7 @@ function Editor({
       {error && <Notice kind="error">{error}</Notice>}
       <div className="flex flex-wrap items-center gap-1">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => void close()}>닫기</button>
-        <DocTools kind="diary" itemKey={auto.id} text={`${fields.title}\n\n${fields.body}${fields.link ? `\n\n링크: ${fields.link}` : ""}`} filename={`다이어리-${fields.title || "제목없음"}`} onRestore={(r) => auto.set({ title: r.title, body: r.body })} />
+        <DocTools kind="diary" itemKey={auto.id} text={`${fields.title}\n\n${fields.body}${fields.link ? `\n\n링크: ${fields.link}` : ""}`} filename={`생각타래-${fields.title || "제목없음"}`} onRestore={(r) => auto.set({ title: r.title, body: r.body })} />
         <span className="flex-1" />
         {auto.id && <button type="button" className="btn btn-sm btn-danger" onClick={() => void remove()}>지우기</button>}
       </div>
