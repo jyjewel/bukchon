@@ -1247,13 +1247,39 @@ await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고
 });
 
 await t("새 건네기 메뉴: 음료 8가지·간식 7가지가 모두 건네지고, 목록에 없는 건 안 된다", async () => {
-  for (const kind of ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky"])
+  for (const kind of ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen"])
     ok(await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: kind, p_note: "" }));
   assert.ok((await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: "pizza", p_note: "" })).error);
 });
 
+await t("도서관 너구리: 한 시간이 쌓일 때마다 간식과 음료를 번갈아 하나 받고, 여러 시간이 쌓여도 한 번으로 합친다", async () => {
+  const sv = createClient(url, process.env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
+  ok(await sv.from("study_treats").delete().eq("user_id", m2.id));
+  ok(await sv.from("study_clocks").update({ total_seconds: 600, running_since: null }).eq("user_id", m2.id));
+  assert.equal(ok(await m2.c.rpc("raccoon_status")).due, false);                                                          // 한 시간이 안 됐다
+  assert.match((await m2.c.rpc("claim_raccoon_treat", { p_kind: "cookie" })).error?.message ?? "", /not_due/);
+  ok(await sv.from("study_clocks").update({ total_seconds: 3700 }).eq("user_id", m2.id));
+  let st = ok(await m2.c.rpc("raccoon_status")); assert.equal(st.due, true); assert.equal(st.category, "snack");          // 첫 번째는 간식
+  assert.match((await m2.c.rpc("claim_raccoon_treat", { p_kind: "beer" })).error?.message ?? "", /bad_kind/);              // 간식 차례에 음료는 안 된다
+  const before = ok(await m2.c.from("gifts").select("id").eq("to_user", m2.id)).length;
+  ok(await m2.c.rpc("claim_raccoon_treat", { p_kind: "cupramen" }));
+  const got = ok(await m2.c.from("gifts").select("kind, from_user, note").eq("to_user", m2.id).like("note", "🦝%"));
+  assert.equal(got.length, 1); assert.equal(got[0].kind, "cupramen"); assert.equal(ok(await m2.c.from("gifts").select("id").eq("to_user", m2.id)).length, before + 1);
+  assert.equal(ok(await m2.c.rpc("raccoon_status")).due, false);                                                          // 같은 시간에 두 번 못 받는다
+  ok(await sv.from("study_clocks").update({ total_seconds: 7300 }).eq("user_id", m2.id));
+  st = ok(await m2.c.rpc("raccoon_status")); assert.equal(st.due, true); assert.equal(st.category, "drink");              // 두 번째는 음료
+  ok(await m2.c.rpc("claim_raccoon_treat", { p_kind: "yuja" }));
+  ok(await sv.from("study_clocks").update({ total_seconds: 7300 + 3 * 3600 }).eq("user_id", m2.id));                     // 도서관 창을 안 열고 세 시간이 지나도
+  st = ok(await m2.c.rpc("raccoon_status")); assert.equal(st.due, true); assert.equal(st.category, "snack");              // 다시 간식 차례
+  ok(await m2.c.rpc("claim_raccoon_treat", { p_kind: "mandu" }));
+  assert.equal(ok(await m2.c.rpc("raccoon_status")).due, false);                                                          // 한 번으로 합쳐진다
+  assert.ok((await m2.c.from("study_treats").select("*")).error);                                                          // 표는 직접 못 읽는다
+  ok(await sv.from("study_clocks").update({ total_seconds: 0 }).eq("user_id", m2.id));
+  ok(await sv.from("study_treats").delete().eq("user_id", m2.id));
+});
+
 await t("학회 소식은 개최 일시(시간)와 장소를 적고, 참석 확인은 그 날짜로 열린다", async () => {
-  const at = new Date(Date.now() + 3 * 3600e3).toISOString();
+  const at = new Date(Date.now() - 60e3).toISOString();
   const post = ok(await m1.c.from("news_posts").insert({ village_id: village, author_id: m1.id, category: "conference", title: "일시 학회", event_at: at, place: "  규장각 세미나실 " }).select("id").single()).id;
   const row = ok(await m1.c.from("news_posts").select("event_at, event_date, place").eq("id", post).single());
   assert.equal(row.place, "규장각 세미나실");

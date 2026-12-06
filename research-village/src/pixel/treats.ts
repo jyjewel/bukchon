@@ -6,7 +6,7 @@ export const TREAT_W = 18;
 export const TREAT_H = 15;
 export type TreatId =
   | "vinchaud" | "ssanghwa" | "beer" | "espresso" | "americano" | "yuja" | "moonwalk" | "hibiscus"
-  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "cheesecake" | "jerky";
+  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "cheesecake" | "jerky" | "cupramen";
 
 const G = "#e9f2f7";   // 유리
 const GS = "#c4d9e6";  // 유리 그늘
@@ -98,6 +98,14 @@ export function treatGrid(kind: TreatId): Grid {
     rect(g, 2, 8, 14, 1, "#e8c660"); rect(g, 3, 7, 1, 1, "#e8c660");
     for (const [x, y] of [[6, 2], [9, 3], [11, 2]] as [number, number][]) { disc(g, x, y, 1, 1, "#3a4fa0"); px(g, x, y - 1, "#6a82d4"); }
     px(g, 7, 10, "#f0cf6a"); px(g, 12, 9, "#f0cf6a");
+  } else if (kind === "cupramen") {
+    // 컵라면: 빨간 종이컵에 노란 띠, 반쯤 열린 하얀 뚜껑, 나무젓가락과 김
+    for (let y = 6; y <= 13; y++) { const inset = Math.floor((y - 6) / 2); rect(g, 3 + inset, y, 12 - inset * 2, 1, y === 9 || y === 10 ? "#ffd23f" : "#e0383f"); }
+    rect(g, 3, 5, 12, 2, "#fffaf0"); rect(g, 3, 5, 12, 1, "#e9e2d0");
+    rect(g, 3, 4, 5, 1, "#fffaf0"); px(g, 3, 3, "#fffaf0"); px(g, 4, 3, "#e9e2d0");
+    rect(g, 11, 1, 1, 5, "#c9a24e"); rect(g, 13, 2, 1, 4, "#c9a24e"); px(g, 11, 1, "#e0c070");
+    px(g, 7, 10, "#e0383f"); px(g, 9, 10, "#e0383f"); px(g, 8, 9, "#e0383f");
+    steamAt = [6, 3];
   } else {
     // 육포: 질긴 결이 보이는 짙은 붉은 갈색 육포 세 장과 묶음 끈
     const strip = (x: number, y: number, w: number, tilt: number) => {
@@ -116,4 +124,4 @@ export function treatGrid(kind: TreatId): Grid {
 }
 
 export const TREAT_DRINKS: TreatId[] = ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus"];
-export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky"];
+export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen"];

@@ -6,7 +6,7 @@ import { treatGrid, type TreatId } from "./treats";
 const SNACKS = ["mochi", "yakgwa", "tangerine", "apple", "minishell", "bungeoppang", "cupbokki", "haribo", "stollen", "cookie", "buche"];
 const TTEOK = ["siru", "rainbow", "songpyeon"];
 /** 새로 생긴 음료·간식: 고르는 그림을 절반으로 줄여 머리 옆에 띄운다 */
-const NEW_TREATS = ["ssanghwa", "espresso", "yuja", "moonwalk", "hibiscus", "mandu", "cheesecake", "jerky"];
+const NEW_TREATS = ["ssanghwa", "espresso", "yuja", "moonwalk", "hibiscus", "mandu", "cheesecake", "jerky", "cupramen"];
 
 /** 2×2 칸을 한 칸으로 줄인다(가장 많이 쓰인 색). 간식 그림을 캐릭터 머리 옆에 작게 띄울 때 쓴다 */
 function halve(g: Grid): Grid {
