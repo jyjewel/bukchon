@@ -455,10 +455,9 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     }
     cx += w + 1;
   }
-  // 스탠드와 불빛(선물이 그 위에 놓이도록 먼저 그린다)
+  // 스탠드(선물이 그 앞에 놓이도록 먼저 그린다)
   rect(g, 87, 44, 5, 2, "#5a5568"); rect(g, 89, 36, 1, 8, "#5a5568"); rect(g, 85, 35, 5, 1, "#5a5568");
   rect(g, 82, 36, 6, 3, opts.studying ? "#ffe07a" : "#e9e2c8"); rect(g, 81, 39, 8, 1, "#5a5568");
-  if (opts.studying) for (let y = 40; y < 46; y++) for (let x = 80 - (y - 40); x < 90; x++) if ((x + y) % 2 === 0 && hash(x, y) > 0.2) px(g, x, y, "#fff4bf");
   // 이웃이 건넨 선물 (책상 오른쪽에 하루 동안)
   (opts.gifts ?? []).slice(0, 3).forEach((k, i) => {
     const x = 73 + i * 7;
