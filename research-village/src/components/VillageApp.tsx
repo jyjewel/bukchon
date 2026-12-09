@@ -493,7 +493,7 @@ const me = v.me!;
                         {!away && r.status.topic && <span className="mt-0.5 block truncate text-xs text-ink-soft">{r.status.topic}</span>}
                       </span>
                     </button>
-                    {r.user_id !== me.user_id && r.shown === "open" && <button type="button" className="btn btn-sm btn-mint shrink-0" onClick={() => void startChat(r.user_id)}>대화 신청</button>}
+                    {r.user_id !== me.user_id && (r.shown === "open" || r.shown === "library") && <button type="button" className="btn btn-sm btn-mint shrink-0" onClick={() => void startChat(r.user_id)}>대화 신청</button>}
                   </li>
                   );
                 })}
