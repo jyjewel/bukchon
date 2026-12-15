@@ -445,7 +445,8 @@ function brickGrid(opts: HouseOpts): Grid {
     rect(g, 31, 55, 3, 3, "#c9714a"); px(g, 31, 54, "#62b866"); px(g, 32, 53, "#62b866"); px(g, 33, 54, "#62b866"); px(g, 32, 52, "#ff9ab5");
   }
   // 주춧돌
-  rect(g, 5, 58, 44, 3, STONE); rect(g, 5, 60, 44, 1, STONE_D); rect(g, 30, 61, 16, 1, STONE_L);
+  rect(g, 6, 58, 42, 1, BD);
+  rect(g, 5, 59, 44, 2, STONE); rect(g, 5, 60, 44, 1, STONE_D); rect(g, 30, 61, 16, 1, STONE_L);
   return finish(g, opts, { x: 9, top: 1, height: 7 });
 }
 
