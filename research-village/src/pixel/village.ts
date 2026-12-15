@@ -423,7 +423,7 @@ function brickGrid(opts: HouseOpts): Grid {
   px(g, 4, 5, null); px(g, 49, 5, null);
   // 2·3층 아치 창 세 개씩
   const upper = (y: number, litIdx: number) => {
-    [9, 22, 35].forEach((x, i) => {
+    [12, 29].forEach((x, i) => {
       arch(x, y, 9, 12, ring); arch(x + 1, y + 1, 7, 11, frame);
       const on = opts.lit && i === litIdx;
       arch(x + 2, y + 2, 5, 10, on ? w.glass : opts.lit ? "#8191b6" : w.glass);
