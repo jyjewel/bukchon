@@ -30,7 +30,7 @@ export default function ProfileModal({
             {!isMe && !resident.online && <p className="mt-1 text-xs text-ink-soft">마지막 접속: {lastSeenLabel(status.left_at ?? status.last_seen_at)} ({new Date(status.left_at ?? status.last_seen_at).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })})</p>}
           </div>
           {!isMe && <button type="button" className="btn btn-primary w-full" onClick={onVisit}>연구실 방문하기</button>}
-          {!isMe && resident.shown === "open" && <button type="button" className="btn btn-mint w-full" onClick={onChat}>대화 신청하기</button>}
+          {!isMe && (resident.shown === "open" || resident.shown === "library") && <button type="button" className="btn btn-mint w-full" onClick={onChat}>대화 신청하기</button>}
           {isMe && <button type="button" className="btn w-full" onClick={onEditProfile}>프로필 꾸미기</button>}
         </div>
         <div className="min-w-0 space-y-3">

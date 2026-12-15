@@ -276,14 +276,15 @@ await t("오늘의 일지와 연구노트는 본인만 (카테고리별)", async
   assert.ok((await outside[0].c.from("research_notes").insert({ user_id: m1.id, category: "x" })).error);
 });
 
-await t("대화: 열린 연구 중인 주민에게만 신청·수락 후 실시간 메시지", async () => {
+await t("대화: 열린·공동 연구 중인 주민에게만 신청·수락 후 실시간 메시지", async () => {
   const st = async (x, status) => ok(await x.c.from("research_status").update({ status }).eq("user_id", x.id));
   await st(m2, "focus");
   assert.match((await m1.c.rpc("request_chat", { p_village: village, p_target: m2.id })).error.message, /not_available/);
+  await st(m2, "library");
+  const conv = ok(await m1.c.rpc("request_chat", { p_village: village, p_target: m2.id }));   // 공동 연구 중에도 신청된다
   await st(m2, "open");
   assert.ok((await m1.c.rpc("request_chat", { p_village: village, p_target: m1.id })).error);
   assert.ok((await m1.c.rpc("request_chat", { p_village: village, p_target: outside[0].id })).error);
-  const conv = ok(await m1.c.rpc("request_chat", { p_village: village, p_target: m2.id }));
   assert.equal(conv.status, "pending");
   assert.equal(ok(await m1.c.rpc("request_chat", { p_village: village, p_target: m2.id })).id, conv.id); // 중복 신청은 같은 대화
   assert.equal((await m2.c.from("notifications").select("*")).data.filter((n) => n.kind === "chat_request").length, 1);

@@ -10,6 +10,7 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  { id: "2026-12-15-brick-house", date: "12월 15일", title: "연구실 건물에 ‘붉은 벽돌집’이 생겼어요. 설정에서 바꿔 보세요", body: "" },
   { id: "2026-12-07-raccoon-treats", date: "12월 7일", title: "도서관에서 공부하면 간식을 줘요!", body: "" },
   { id: "2026-12-07-new-menu", date: "12월 7일", title: "간식 메뉴가 바뀌었어요", body: "" },
   { id: "2026-12-07-wish-diary-rename", date: "12월 7일", title: "[소원] 일지와 이름이 비슷했던 ‘다이어리’를 ‘생각타래’로 바꿨어요. 쓰는 방법과 쓴 글은 그대로예요", body: "" },
