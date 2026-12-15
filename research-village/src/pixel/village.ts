@@ -418,8 +418,6 @@ function brickGrid(opts: HouseOpts): Grid {
   }
   rect(g, 45, 9, 3, 49, BD);
   for (let y = 11; y < 58; y += 3) px(g, 45, y, ring);
-  // 층 구분 띠(2·3층 사이, 1·2층 사이)
-  for (const y of [25, 41]) { rect(g, 5, y, 44, 2, CAP); rect(g, 5, y, 44, 1, "#f6f0e4"); rect(g, 5, y + 1, 44, 1, CAPD); }
   // 둥근 모서리의 흰 지붕 턱
   rect(g, 4, 5, 46, 4, CAP); rect(g, 4, 5, 46, 1, "#f6f0e4"); rect(g, 4, 8, 46, 1, CAPD);
   px(g, 4, 5, null); px(g, 49, 5, null);
@@ -431,7 +429,6 @@ function brickGrid(opts: HouseOpts): Grid {
       arch(x + 2, y + 2, 5, 10, on ? w.glass : opts.lit ? "#8191b6" : w.glass);
       if (on) arch(x + 2, y + 2, 2, 4, w.hi); else px(g, x + 3, y + 3, w.hi);
       rect(g, x + 4, y + 2, 1, 10, frame);
-      rect(g, x - 1, y + 12, 11, 1, CAP);
     });
   };
   upper(11, 1); upper(28, 0);
