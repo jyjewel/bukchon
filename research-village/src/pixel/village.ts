@@ -416,8 +416,8 @@ function brickGrid(opts: HouseOpts): Grid {
     for (let x = 6 + (r % 2) * 3; x < 48; x += 6) { px(g, x, y, M); px(g, x, y + 1, M); }
     for (let x = 6; x < 48; x++) { const h = hash(x, y); if (h > 0.86) px(g, x, y, BL); else if (h < 0.1) px(g, x, y + 1, BD); }
   }
-  rect(g, 45, 9, 3, 49, BD);
-  for (let y = 11; y < 58; y += 3) px(g, 45, y, ring);
+  rect(g, 46, 9, 2, 49, BD);
+  for (let y = 11; y < 58; y += 3) px(g, 46, y, ring);
   // 둥근 모서리의 흰 지붕 턱
   rect(g, 4, 7, 46, 2, CAP); rect(g, 4, 7, 46, 1, "#f6f0e4"); rect(g, 4, 8, 46, 1, CAPD);
   px(g, 4, 7, null); px(g, 49, 7, null);
