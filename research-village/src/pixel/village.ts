@@ -419,8 +419,8 @@ function brickGrid(opts: HouseOpts): Grid {
   rect(g, 45, 9, 3, 49, BD);
   for (let y = 11; y < 58; y += 3) px(g, 45, y, ring);
   // 둥근 모서리의 흰 지붕 턱
-  rect(g, 4, 5, 46, 4, CAP); rect(g, 4, 5, 46, 1, "#f6f0e4"); rect(g, 4, 8, 46, 1, CAPD);
-  px(g, 4, 5, null); px(g, 49, 5, null);
+  rect(g, 4, 7, 46, 2, CAP); rect(g, 4, 7, 46, 1, "#f6f0e4"); rect(g, 4, 8, 46, 1, CAPD);
+  px(g, 4, 7, null); px(g, 49, 7, null);
   // 2·3층 아치 창 세 개씩
   const upper = (y: number, litIdx: number) => {
     [12, 29].forEach((x, i) => {
@@ -446,7 +446,7 @@ function brickGrid(opts: HouseOpts): Grid {
   }
   // 주춧돌
   rect(g, 5, 58, 44, 3, STONE); rect(g, 5, 60, 44, 1, STONE_D); rect(g, 30, 61, 16, 1, STONE_L);
-  return finish(g, opts, { x: 9, top: 0, height: 7 });
+  return finish(g, opts, { x: 9, top: 1, height: 7 });
 }
 
 /** 연구실 건물. 바닥 가운데가 (27, 62) */
