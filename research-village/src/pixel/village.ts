@@ -184,7 +184,7 @@ export const HOUSE_META: Record<HouseType, { perch: { x: number; y: number }; wi
   hut: { perch: { x: 27, y: 16 }, window: { x: 14, y: 41 }, smoke: { x: 27, y: 15 }, bubble: { x: 8, y: 30 } },
   office: { perch: { x: 26, y: 5 }, window: { x: 11, y: 37 }, smoke: null, bubble: { x: 9, y: 22 } },
   hanok: { perch: { x: 22, y: 18 }, window: { x: 12, y: 42 }, smoke: { x: 47, y: 10 }, bubble: { x: 9, y: 26 } },
-  brick: { perch: { x: 26, y: 9 }, window: { x: 15, y: 40 }, smoke: null, bubble: { x: 9, y: 24 } },
+  brick: { perch: { x: 26, y: 3 }, window: { x: 15, y: 46 }, smoke: null, bubble: { x: 9, y: 30 } },
 };
 
 type HouseOpts = { lit: boolean; empty: boolean; mine: boolean };
@@ -397,12 +397,12 @@ function hanokGrid(opts: HouseOpts): Grid {
   return finish(g, opts, { x: 14, top: 8, height: 9 });
 }
 
-/** 붉은 벽돌집: 둥근 아치 쇼윈도와 작은 아치 문이 있는 심플한 현대식 클래식 건물. 창은 (15..24, 40..49) */
+/** 붉은 벽돌집: 3층. 1층은 둥근 아치 쇼윈도와 작은 아치 문, 2·3층은 아치 창. 창은 (15..24, 46..55) */
 function brickGrid(opts: HouseOpts): Grid {
   const g = grid(HOUSE_W, HOUSE_H);
-  const B = "#a8453a", BD = "#8a3329", BL = "#bb5b4a", M = "#cfa592", ring = "#7a2a22", frame = "#4a3a34";
+  const B = "#a8453a", BD = "#8a3329", BL = "#bb5b4a", M = "#cfa592", ring = "#7a2a22", frame = "#4a3a34", CAP = "#e6dccb", CAPD = "#c4b8a4";
   const w = glow(opts.lit);
-  const arch = (_g: Grid, x: number, y: number, wd: number, h: number, c: string) => {
+  const arch = (x: number, y: number, wd: number, h: number, c: string) => {
     const r = wd / 2;
     for (let yy = 0; yy < h; yy++) {
       const half = yy < r ? Math.sqrt(r * r - (r - yy - 0.5) * (r - yy - 0.5)) : r;
@@ -410,41 +410,46 @@ function brickGrid(opts: HouseOpts): Grid {
     }
   };
   // 벽돌 벽: 한 줄씩 어긋나게 쌓은 벽돌과 줄눈
-  rect(g, 6, 15, 42, 44, B);
-  for (let y = 16, r = 0; y < 58; y += 3, r++) {
+  rect(g, 6, 9, 42, 49, B);
+  for (let y = 9, r = 0; y < 58; y += 3, r++) {
     rect(g, 6, y + 2, 42, 1, M);
     for (let x = 6 + (r % 2) * 3; x < 48; x += 6) { px(g, x, y, M); px(g, x, y + 1, M); }
     for (let x = 6; x < 48; x++) { const h = hash(x, y); if (h > 0.86) px(g, x, y, BL); else if (h < 0.1) px(g, x, y + 1, BD); }
   }
-  rect(g, 45, 15, 3, 44, BD);
-  for (let y = 17; y < 58; y += 3) px(g, 45, y + 2, ring);
+  rect(g, 45, 9, 3, 49, BD);
+  for (let y = 11; y < 58; y += 3) px(g, 45, y, ring);
+  // 층 구분 띠(2·3층 사이, 1·2층 사이)
+  for (const y of [25, 41]) { rect(g, 5, y, 44, 2, CAP); rect(g, 5, y, 44, 1, "#f6f0e4"); rect(g, 5, y + 1, 44, 1, CAPD); }
   // 둥근 모서리의 흰 지붕 턱
-  rect(g, 4, 11, 46, 4, "#e6dccb"); rect(g, 4, 11, 46, 1, "#f6f0e4"); rect(g, 4, 14, 46, 1, "#c4b8a4");
-  px(g, 4, 11, null); px(g, 49, 11, null);
-  // 아치 쇼윈도
-  arch(g, 8, 32, 24, 26, ring);
-  arch(g, 9, 33, 22, 25, frame);
-  arch(g, 11, 35, 18, 23, w.glass);
-  if (opts.lit) { arch(g, 12, 36, 6, 8, w.hi); rect(g, 12, 46, 16, 1, w.lo); rect(g, 12, 52, 16, 1, w.lo); rect(g, 22, 40, 5, 5, w.lo); }
-  else { rect(g, 12, 46, 16, 1, w.hi); rect(g, 12, 52, 16, 1, w.hi); }
-  rect(g, 19, 35, 2, 23, frame);
-  rect(g, 11, 45, 18, 1, frame); rect(g, 11, 51, 18, 1, frame);
+  rect(g, 4, 5, 46, 4, CAP); rect(g, 4, 5, 46, 1, "#f6f0e4"); rect(g, 4, 8, 46, 1, CAPD);
+  px(g, 4, 5, null); px(g, 49, 5, null);
+  // 2·3층 아치 창 세 개씩
+  const upper = (y: number, litIdx: number) => {
+    [9, 22, 35].forEach((x, i) => {
+      arch(x, y, 9, 12, ring); arch(x + 1, y + 1, 7, 11, frame);
+      const on = opts.lit && i === litIdx;
+      arch(x + 2, y + 2, 5, 10, on ? w.glass : opts.lit ? "#8191b6" : w.glass);
+      if (on) arch(x + 2, y + 2, 2, 4, w.hi); else px(g, x + 3, y + 3, w.hi);
+      rect(g, x + 4, y + 2, 1, 10, frame);
+      rect(g, x - 1, y + 12, 11, 1, CAP);
+    });
+  };
+  upper(11, 1); upper(28, 0);
+  // 1층 아치 쇼윈도
+  arch(8, 42, 22, 16, ring); arch(9, 43, 20, 15, frame); arch(11, 45, 16, 13, w.glass);
+  if (opts.lit) { arch(12, 46, 5, 6, w.hi); rect(g, 12, 52, 14, 1, w.lo); rect(g, 21, 48, 4, 3, w.lo); }
+  else rect(g, 12, 52, 14, 1, w.hi);
+  rect(g, 18, 45, 2, 13, frame); rect(g, 11, 51, 16, 1, frame);
   // 작은 아치 문
-  arch(g, 34, 39, 12, 19, ring);
-  arch(g, 35, 40, 10, 18, "#3f6b52");
-  arch(g, 37, 42, 6, 7, w.glass);
-  px(g, 43, 52, "#ffd65c"); px(g, 43, 53, "#d9a23a");
-  // 위층 창
-  rect(g, 33, 20, 11, 10, frame); rect(g, 34, 21, 9, 8, w.glass);
-  if (opts.lit) rect(g, 35, 22, 3, 3, w.hi);
-  rect(g, 38, 21, 1, 8, frame); rect(g, 32, 30, 13, 1, "#e6dccb");
+  arch(34, 44, 12, 14, ring); arch(35, 45, 10, 13, "#3f6b52"); arch(37, 47, 6, 5, w.glass);
+  px(g, 43, 53, "#ffd65c"); px(g, 43, 54, "#d9a23a");
   // 화분
   if (!opts.empty) {
     rect(g, 31, 55, 3, 3, "#c9714a"); px(g, 31, 54, "#62b866"); px(g, 32, 53, "#62b866"); px(g, 33, 54, "#62b866"); px(g, 32, 52, "#ff9ab5");
   }
   // 주춧돌
   rect(g, 5, 58, 44, 3, STONE); rect(g, 5, 60, 44, 1, STONE_D); rect(g, 30, 61, 16, 1, STONE_L);
-  return finish(g, opts, { x: 9, top: 2, height: 10 });
+  return finish(g, opts, { x: 9, top: 0, height: 7 });
 }
 
 /** 연구실 건물. 바닥 가운데가 (27, 62) */
