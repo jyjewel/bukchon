@@ -142,6 +142,7 @@ export const HOUSE_TYPES: { id: import("./types").HouseType; label: string }[] =
   { id: "office", label: "사무실 건물" },
   { id: "classic", label: "기본 집" },
   { id: "hanok", label: "한옥" },
+  { id: "brick", label: "붉은 벽돌집" },
 ];
 export const POSTIT_COLORS = ["#ffe58a", "#ffb3c8", "#a9e5a0", "#a9d8f5", "#d8c0f5", "#ffc9a0"];
 export const ACHIEVEMENT_KINDS: { id: import("./types").AchievementKind; label: string; color: string }[] = [
