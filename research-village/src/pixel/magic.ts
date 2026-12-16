@@ -187,29 +187,29 @@ export function castleGrid(lit: boolean): Grid {
       }
     }
   };
-  const battle = (x0: number, y0: number, w: number) => {
+  const battle = (x0: number, y0: number, w: number, mw: number, gap: number) => {     // 총안: 돌기 폭 mw, 틈 gap (양끝이 돌기)
     rect(g, x0, y0 + 3, w, 3, STL); rect(g, x0, y0 + 5, w, 1, STD);
-    for (let x = x0; x < x0 + w; x += 6) { rect(g, x, y0, 4, 4, ST); rect(g, x, y0, 4, 1, STL); px(g, x + 3, y0 + 2, STD); px(g, x + 3, y0 + 3, STD); }
+    for (let x = x0; x + mw <= x0 + w; x += mw + gap) { rect(g, x, y0, mw, 4, ST); rect(g, x, y0, mw, 1, STL); px(g, x + mw - 1, y0 + 2, STD); px(g, x + mw - 1, y0 + 3, STD); }
   };
   const turret = (cx: number, w: number, top: number, bottom: number, belts: number[]) => {
     const x0 = cx - Math.floor(w / 2);
     ash(x0, top + 6, w, bottom - top - 6);
     rect(g, x0 + w - 2, top + 6, 2, bottom - top - 6, STD); rect(g, x0, top + 6, 1, bottom - top - 6, STL);
     for (const by of belts) { rect(g, x0 - 1, by, w + 2, 3, STL); rect(g, x0 - 1, by + 2, w + 2, 1, STD); }
-    battle(x0 - 1, top, w + 2);
+    battle(x0 - 1, top, w + 2, 3, 1);
   };
   // 격자창(돌 틀 없이 검은 틀 + 창살)
   const pane = (x: number, y: number, w: number, h: number) => {
     rect(g, x - 1, y - 1, w + 2, h + 2, STL); rect(g, x, y, w, h, INKC); rect(g, x + 1, y + 1, w - 2, h - 2, glass);
     rect(g, x + 1, y + 1, 2, 2, glassHi); rect(g, x + Math.floor(w / 2), y + 1, 1, h - 2, INKC); rect(g, x + 1, y + Math.floor(h / 2), w - 2, 1, INKC);
   };
-  const win3 = (x: number, y: number, n: number, h: number) => {
-    const w = n * 6 + 1;
+  const win3 = (x: number, y: number, n: number, h: number) => {     // n칸 창: 칸 폭 6, 창살 1 → 전체 폭 n*7+1
+    const w = n * 7 + 1;
     rect(g, x - 2, y - 2, w + 4, h + 4, STL); rect(g, x - 2, y + h + 1, w + 4, 1, STD);
     rect(g, x, y, w, h, INKC);
     for (let i = 0; i < n; i++) {
-      rect(g, x + 1 + i * 6, y + 1, 5, h - 2, glass); rect(g, x + 1 + i * 6, y + 1, 2, 2, glassHi);
-      rect(g, x + 1 + i * 6, y + Math.floor(h / 2), 5, 1, INKC); rect(g, x + 3 + i * 6, y + 1, 1, h - 2, INKC);
+      rect(g, x + 1 + i * 7, y + 1, 6, h - 2, glass); rect(g, x + 1 + i * 7, y + 1, 2, 2, glassHi);
+      rect(g, x + 1 + i * 7, y + Math.floor(h / 2), 6, 1, INKC);
     }
   };
   // 슬레이트 지붕 + 작은 도머 창
@@ -248,12 +248,12 @@ export function castleGrid(lit: boolean): Grid {
   }
   // 중앙 탑(정면): 본체 + 성가퀴 + 창 + 아치 문
   ash(46, 14, 32, 76);
-  battle(46, 10, 32);
+  battle(46, 10, 32, 4, 3);
   rect(g, 46, 14, 32, 2, STL);
-  win3(52, 22, 3, 12);                                              // 위층 세 칸 창
+  win3(51, 22, 3, 12);                                              // 위층 세 칸 창
   for (const sx of [48, 75]) { rect(g, sx, 22, 3, 12, INKC); rect(g, sx + 1, 23, 1, 10, glass); }
   rect(g, 46, 38, 32, 2, STL);
-  win3(52, 44, 3, 10);                                              // 둘째 줄 창
+  win3(51, 44, 3, 10);                                              // 둘째 줄 창
   rect(g, 50, 58, 24, 5, STL); rect(g, 50, 62, 24, 1, STD);         // 장식 판
   for (const x of [56, 68]) { rect(g, x - 3, 59, 7, 3, ST); px(g, x, 60, STD); px(g, x - 1, 60, STD); px(g, x + 1, 60, STD); }
   // 모서리 둥근 탑 둘
@@ -266,6 +266,8 @@ export function castleGrid(lit: boolean): Grid {
   // 계단과 받침
   rect(g, 44, 90, 36, 2, "#cfc9bd"); rect(g, 40, 92, 44, 2, "#b8b2a6"); rect(g, 40, 94, 44, 1, STD);
   rect(g, 0, 90, 124, 1, STD);
+  // 데칼코마니: 왼쪽 절반을 가운데 축(x = 61.5)을 따라 오른쪽에 그대로 뒤집어 붙인다
+  for (let y = 0; y < CASTLE_H; y++) for (let x = 0; x < CASTLE_W / 2; x++) g.d[y * CASTLE_W + (CASTLE_W - 1 - x)] = g.d[y * CASTLE_W + x];
   return outline(g);
 }
 
