@@ -173,7 +173,7 @@ export function castleGrid(lit: boolean): Grid {
   const g = grid(CASTLE_W, CASTLE_H);
   const INKC = "#3a2a33";
   const ST = "#b2aa99", STL = "#d5cdbb", STD = "#8c8474", MORT = "#8e8678";
-  const SL = "#a9b7c9", SLL = "#c4cfdd", SLD = "#8797ac", TRIM = "#8a3a3a", GREY = "#8a9a92";
+  const SL = "#8197b4", SLL = "#9db1ca", SLD = "#687e9c", TRIM = "#8a3a3a", GREY = "#8a9a92";
   const glass = lit ? "#ffe07a" : "#46535b", glassHi = lit ? "#fff4bf" : "#6d7e88";
   // 돌 쌓기: 한 줄 5칸, 돌 폭은 제각각
   const ash = (x0: number, y0: number, w: number, h: number) => {
@@ -219,7 +219,6 @@ export function castleGrid(lit: boolean): Grid {
       if ((y - top) % 4 === 3) c = SLD; else if ((x + Math.floor((y - top) / 4) * 3) % 8 === 0) c = SLD; else if ((y - top) % 4 === 0 && (x + Math.floor((y - top) / 4) * 3) % 8 === 4) c = SLL;
       px(g, x, y, c);
     }
-    rect(g, x0, base, x1 - x0, 2, STL); rect(g, x0, base + 1, x1 - x0, 1, STD);
   };
   const dormer = (x: number, y: number) => {
     for (let r = 0; r < 3; r++) rect(g, x + 2 - r, y + r, 2 + r * 2, 1, TRIM);
@@ -241,8 +240,8 @@ export function castleGrid(lit: boolean): Grid {
   }
   // 양옆 날개채: 석벽 + 슬레이트 지붕 + 도머 넷 + 세 칸씩 두 줄 창
   for (const [wx0, wx1] of [[16, 48], [76, 108]] as [number, number][]) {
-    ash(wx0, 58, wx1 - wx0, 32);
-    slate(wx0, wx1, 42, 58);
+    ash(wx0, 55, wx1 - wx0, 35);
+    slate(wx0, wx1, 42, 55);
     for (let i = 0; i < 4; i++) dormer(wx0 + 1 + Math.round(i * 6.6), 46);
     for (const y of [63, 77]) for (let i = 0; i < 3; i++) pane(wx0 + 2 + i * 8, y, 6, 8);
   }
