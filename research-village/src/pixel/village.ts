@@ -175,7 +175,7 @@ export const HOUSE_W = 54;
 export const HOUSE_H = 64;
 
 export function houseTypeOf(style: HouseStyle): HouseType {
-  return style.type === "hut" || style.type === "office" || style.type === "hanok" || style.type === "brick" ? style.type : "classic";
+  return style.type === "hut" || style.type === "office" || style.type === "hanok" || style.type === "brick" || style.type === "greenhouse" ? style.type : "classic";
 }
 
 /** 건물 종류마다 다른 위치 정보 (그림 좌표 기준, 바닥 가운데가 (27, 62)) */
@@ -184,6 +184,7 @@ export const HOUSE_META: Record<HouseType, { perch: { x: number; y: number }; wi
   hut: { perch: { x: 27, y: 16 }, window: { x: 14, y: 41 }, smoke: { x: 27, y: 15 }, bubble: { x: 8, y: 30 } },
   office: { perch: { x: 26, y: 5 }, window: { x: 11, y: 37 }, smoke: null, bubble: { x: 9, y: 22 } },
   hanok: { perch: { x: 22, y: 18 }, window: { x: 12, y: 42 }, smoke: { x: 47, y: 10 }, bubble: { x: 9, y: 26 } },
+  greenhouse: { perch: { x: 26, y: 3 }, window: { x: 11, y: 41 }, smoke: null, bubble: { x: 9, y: 26 } },
   brick: { perch: { x: 26, y: 3 }, window: { x: 15, y: 46 }, smoke: null, bubble: { x: 9, y: 30 } },
 };
 
@@ -450,6 +451,58 @@ function brickGrid(opts: HouseOpts): Grid {
   return finish(g, opts, { x: 9, top: 1, height: 7 });
 }
 
+/** 유리 온실 연구실: 둥근 유리 지붕에 초록 철제 틀, 안에 식물이 보인다. 창은 (11..20, 41..50) */
+function greenhouseGrid(opts: HouseOpts): Grid {
+  const g = grid(HOUSE_W, HOUSE_H);
+  const FR = "#3f6b52", FRL = "#6fa085", FRD = "#2d4f3c";
+  const GL = opts.lit ? "#ffefb0" : "#cfe8ee", GL2 = opts.lit ? "#ffe08a" : "#b4d6df", GH = opts.lit ? "#fffbe0" : "#f4fbfd";
+  const L1 = "#4f9d4f", L2 = "#7bc36a", L3 = "#2f7a3f";
+  // 낮은 돌 받침
+  rect(g, 5, 54, 44, 6, "#b0a493"); rect(g, 5, 54, 44, 1, STONE_L); rect(g, 5, 59, 44, 1, STONE_D);
+  for (let x = 7; x < 48; x += 7) { px(g, x, 56, STONE_D); px(g, x + 3, 58, STONE_D); }
+  rect(g, 30, 60, 16, 1, STONE_L);
+  // 유리 벽과 둥근 지붕(반타원)
+  rect(g, 7, 26, 40, 28, GL); rect(g, 7, 44, 40, 10, GL2);
+  for (let y = 6; y <= 26; y++) {
+    const t = (26 - y) / 20, half = Math.round(21 * Math.sqrt(Math.max(0, 1 - t * t)));
+    rect(g, 27 - half, y, half * 2, 1, y < 16 ? GL : GL);
+  }
+  // 안쪽 식물: 왼쪽·오른쪽 칸의 화분과 잎
+  const plant = (x: number, base: number, h: number) => {
+    rect(g, x, base - h, 1, h, L3);
+    for (let i = 0; i < h; i += 3) { rect(g, x - 2, base - h + i, 2, 2, i % 2 ? L1 : L2); rect(g, x + 1, base - h + i + 1, 2, 2, i % 2 ? L2 : L1); }
+    rect(g, x - 2, base, 5, 3, "#c9714a"); rect(g, x - 2, base, 5, 1, "#e08a62");
+  };
+  plant(12, 49, 11); plant(18, 50, 7); plant(36, 49, 9); plant(42, 49, 12);
+  px(g, 12, 37, "#ff9ab5"); px(g, 42, 36, "#ffd65c"); px(g, 36, 40, "#ff9ab5");
+  // 걸린 화분
+  rect(g, 27, 12, 1, 5, FRD); rect(g, 25, 17, 5, 2, "#c9714a");
+  px(g, 24, 19, L2); px(g, 30, 19, L2); px(g, 25, 20, L1); px(g, 29, 20, L1); px(g, 27, 19, "#ff9ab5");
+  // 철제 틀: 지붕 살, 처마, 벽 기둥, 가로대
+  for (const dx of [-14, -7, 0, 7, 14]) for (let y = 6; y <= 26; y++) {
+    const t = (26 - y) / 20, half = Math.round(21 * Math.sqrt(Math.max(0, 1 - t * t)));
+    if (Math.abs(dx) <= half) px(g, 27 + dx, y, FR);
+  }
+  for (let y = 6; y <= 26; y++) {
+    const t = (26 - y) / 20, half = Math.round(21 * Math.sqrt(Math.max(0, 1 - t * t)));
+    px(g, 27 - half, y, FR); px(g, 26 + half, y, FR);
+    if (y === 16) for (let x = 27 - half; x < 27 + half; x++) px(g, x, y, FR);
+  }
+  rect(g, 6, 26, 42, 2, FR); rect(g, 6, 26, 42, 1, FRL);
+  for (const x of [6, 16, 37, 47]) rect(g, x, 26, 2, 28, FR);
+  rect(g, 6, 40, 42, 1, FR); rect(g, 6, 53, 42, 1, FRD);
+  // 문
+  rect(g, 22, 36, 10, 18, FR); rect(g, 23, 38, 8, 16, GL2); rect(g, 27, 38, 1, 16, FR); rect(g, 23, 46, 8, 1, FR);
+  px(g, 22, 36, null); px(g, 31, 36, null); rect(g, 24, 37, 6, 1, FR);
+  px(g, 29, 47, "#ffd65c"); px(g, 29, 48, "#d9a23a");
+  // 지붕 꼭대기 장식
+  rect(g, 26, 3, 3, 3, FR); px(g, 27, 2, "#ffd65c"); rect(g, 27, 5, 1, 2, FRD);
+  // 유리 반짝임
+  for (const [x, y] of [[9, 29], [10, 30], [39, 29], [40, 30], [19, 9 + 11], [20, 21]] as [number, number][]) px(g, x, y, GH);
+  px(g, 24, 9, GH); px(g, 23, 10, GH);
+  return finish(g, opts, { x: 8, top: 4, height: 12 });
+}
+
 /** 연구실 건물. 바닥 가운데가 (27, 62) */
 export function houseGrid(style: HouseStyle, opts: HouseOpts): Grid {
   switch (houseTypeOf(style)) {
@@ -457,6 +510,7 @@ export function houseGrid(style: HouseStyle, opts: HouseOpts): Grid {
     case "office": return officeGrid(opts);
     case "hanok": return hanokGrid(opts);
     case "brick": return brickGrid(opts);
+    case "greenhouse": return greenhouseGrid(opts);
     default: return classicGrid(opts);
   }
 }

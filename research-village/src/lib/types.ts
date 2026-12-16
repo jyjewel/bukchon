@@ -23,7 +23,7 @@ export interface Avatar {
   accessory?: string;
 }
 
-export type HouseType = "hut" | "office" | "classic" | "hanok" | "brick";
+export type HouseType = "hut" | "office" | "classic" | "hanok" | "brick" | "greenhouse";
 
 export interface HouseStyle {
   /** 연구실 건물 종류. 없으면 기본 집 */
