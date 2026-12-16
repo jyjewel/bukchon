@@ -426,7 +426,7 @@ function brickGrid(opts: HouseOpts): Grid {
   bricks(22, 22, 28, 58, () => B);
   for (let y = 14; y <= 23; y++) {                                  // 지붕 처마(경사선을 따라 어두운 띠)
     const half = Math.round((y - 13) * 1.3);
-    for (let k = -1; k <= 2; k++) { px(g, 35 - half - k, y, roofC); px(g, 35 + half + k, y, roofC); }
+    for (let k = 0; k <= 1; k++) { px(g, 35 - half - k, y, roofC); px(g, 35 + half + k, y, roofC); }
     px(g, 35 - half - 2, y, roofL); px(g, 35 + half + 2, y, roofL);
   }
   rect(g, 49, 24, 1, 34, BD);
@@ -450,8 +450,8 @@ function brickGrid(opts: HouseOpts): Grid {
   const tcol = (_x: number) => B;
   bricks(5, 6, 17, 58, tcol);
   rect(g, 21, 8, 1, 50, INK);                                          // 탑과 건물 사이 테두리
-  rect(g, 4, 3, 19, 3, "#3d3538"); rect(g, 4, 3, 19, 1, roofL);   // 어두운 지붕 턱
-  px(g, 22, 3, null); px(g, 22, 5, null); px(g, 4, 3, null);
+  rect(g, 4, 4, 19, 2, "#3d3538"); rect(g, 4, 4, 19, 1, roofL);   // 어두운 지붕 턱
+  px(g, 22, 4, null); px(g, 4, 4, null);
   for (const [y, h] of [[18, 10], [32, 10], [46, 9]] as [number, number][]) {   // 세로 창
     rect(g, 14, y, 4, h, frame); rect(g, 15, y + 1, 2, h - 2, teal); px(g, 15, y + 1, tealL);
   }
