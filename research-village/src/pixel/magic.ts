@@ -241,12 +241,14 @@ export function castleGrid(lit: boolean): Grid {
   battle(40, 12, 44);
   rect(g, 40, 16, 44, 2, STL);
   win3(55, 22, 3, 12);                                              // 위층 세 칸 창
+  for (const sx of [48, 75]) { rect(g, sx, 22, 3, 12, INKC); rect(g, sx + 1, 23, 1, 10, glass); }   // 옆의 좁은 창
   rect(g, 50, 40, 24, 2, STL);                                      // 돌출 창틀 윗단
   win3(53, 44, 3, 11);                                              // 돌출 창(오리엘)
   rect(g, 50, 58, 24, 6, STL); rect(g, 50, 63, 24, 1, STD);         // 장식 판
-  for (const x of [56, 62, 68]) { px(g, x, 60, STD); px(g, x - 1, 61, STD); px(g, x + 1, 61, STD); px(g, x, 62, STD); }
+  for (const x of [56, 68]) { rect(g, x - 3, 59, 7, 4, ST); rect(g, x - 3, 59, 7, 1, STD); px(g, x, 60, STD); px(g, x - 1, 61, STD); px(g, x + 1, 61, STD); px(g, x, 62, STD); }
+  for (const x of [57, 62, 67]) px(g, x, 19, STD);                    // 처마 밑 작은 돌기
   // 모서리 둥근 탑 둘(왼쪽이 더 높다)
-  turret(40, 12, 2, 90, [36, 70]); turret(84, 12, 6, 90, [40, 72]);
+  turret(40, 14, 2, 90, [36, 70]); turret(84, 14, 6, 90, [40, 72]);
   // 뾰족 아치 문(기존 도서관과 같은 위치·크기)
   for (let y = 0; y < 26; y++) {
     const hw = y < 6 ? Math.round(y * 2) : 12, x1 = 62 - hw, x2 = 61 + hw;
