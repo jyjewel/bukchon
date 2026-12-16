@@ -242,6 +242,7 @@ export function castleGrid(lit: boolean): Grid {
   for (const [wx0, wx1] of [[16, 48], [76, 108]] as [number, number][]) {
     ash(wx0, 55, wx1 - wx0, 35);
     slate(wx0, wx1, 42, 55);
+    rect(g, wx0, 55, wx1 - wx0, 1, STL);
     for (let i = 0; i < 4; i++) dormer(wx0 + 1 + Math.round(i * 6.6), 46);
     for (const y of [63, 77]) for (let i = 0; i < 3; i++) pane(wx0 + 2 + i * 8, y, 6, 8);
   }
