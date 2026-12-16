@@ -1,4 +1,4 @@
-import { disc, get, grid, outline, px, rect, type Grid } from "./core";
+import { disc, get, grid, hash, outline, px, rect, type Grid } from "./core";
 
 /** 크리스마스 시즌 "마법학교" 분위기: 지붕에 눈, 처마 전구, 둥둥 떠다니는 초 */
 
@@ -168,98 +168,102 @@ export function drawLibraryXmas(b: CanvasRenderingContext2D, lib: { x: number; y
 export const CASTLE_W = 124;
 export const CASTLE_H = 96;
 
-/** 마법의 성 도서관: 높낮이가 다른 뾰족 탑 여럿, 긴 대강당 벽, 문루. 바닥 가운데는 (62, 94) */
+/** 마법의 성 도서관: 회색 석조 성. 둥근 모서리 탑 둘과 총안 성가퀴를 단 중앙 탑, 뾰족 아치 문, 양옆의 청회색 지붕 날개채, 높은 굴뚝. 바닥 가운데는 (62, 94) */
 export function castleGrid(lit: boolean): Grid {
   const g = grid(CASTLE_W, CASTLE_H);
-  const INKC = "#3a2a33", gold = "#ffd65c";
-  const pal = {
-    front: { st: "#b8b2c9", stL: "#d4cee4", stD: "#8f88a9", roof: "#5b4a9e", roofL: "#8572cf", roofD: "#40337a" },
-    back: { st: "#9d97b6", stL: "#b5afcb", stD: "#7a7494", roof: "#4a3c88", roofL: "#6c5cb5", roofD: "#352a6a" },
-  };
-  type P = typeof pal.front;
-  const brick = (c: P, x0: number, y0: number, w: number, h: number) => {
-    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-      const row = y - y0, off = (Math.floor(row / 4) % 2) * 4;
-      let col = c.st;
-      if (row % 4 === 3 || (x + off) % 8 === 0) col = c.stD;
-      else if (row % 4 === 0 && (x + off) % 8 === 3) col = c.stL;
-      if (x === x0) col = c.stL; else if (x === x0 + w - 1) col = c.stD;
-      px(g, x, y, col);
-    }
-  };
-  const cone = (c: P, cx: number, top: number, base: number, half: number) => {
-    for (let y = top; y <= base; y++) {
-      const t = (y - top) / Math.max(1, base - top), hw = Math.max(0, Math.round(half * t * (0.55 + 0.45 * t)));
-      for (let x = cx - hw; x <= cx + hw; x++) {
-        let col = c.roof;
-        if (x <= cx - hw + 1) col = c.roofL; else if (x >= cx + hw - 1) col = c.roofD;
-        else if ((y + Math.floor(x / 3)) % 5 === 0) col = c.roofD;
+  const INKC = "#3a2a33";
+  const ST = "#b2aa99", STL = "#d5cdbb", STD = "#8c8474", MORT = "#8e8678";
+  const SL = "#4b5568", SLL = "#66728a", SLD = "#343c4c", TRIM = "#8a3a3a", GREY = "#8a9a92";
+  const glass = lit ? "#ffe07a" : "#46535b", glassHi = lit ? "#fff4bf" : "#6d7e88";
+  // 돌 쌓기: 한 줄 5칸, 돌 폭은 제각각
+  const ash = (x0: number, y0: number, w: number, h: number) => {
+    for (let y = y0; y < y0 + h; y++) {
+      const row = Math.floor((y - y0) / 5);
+      for (let x = x0; x < x0 + w; x++) {
+        const blk = Math.floor((x + row * 5 + Math.floor(hash(row, 3) * 7)) / 7);
+        let col = ST;
+        const hh = hash(blk, row);
+        if (hh > 0.8) col = STL; else if (hh < 0.2) col = "#a39b8a";
+        if ((y - y0) % 5 === 4) col = MORT;
+        else if ((x + row * 5 + Math.floor(hash(row, 3) * 7)) % 7 === 6) col = MORT;
         px(g, x, y, col);
       }
     }
-    rect(g, cx - half - 1, base, half * 2 + 3, 2, c.roofD);
   };
-  const star = (x: number, y: number) => { px(g, x, y, gold); px(g, x, y - 1, gold); px(g, x - 1, y, gold); px(g, x + 1, y, gold); px(g, x, y + 1, gold); };
-  const flag = (x: number, y: number, col: string) => { rect(g, x, y - 5, 1, 6, INKC); rect(g, x + 1, y - 5, 4, 2, col); px(g, x + 5, y - 4, col); };
-  const win = (x: number, y: number, w: number, h: number) => {
-    rect(g, x, y + 2, w, h - 2, INKC);
-    rect(g, x + 1, y, w - 2, 2, INKC); rect(g, x + 2, y - 1, Math.max(1, w - 4), 1, INKC);
-    rect(g, x + 1, y + 1, w - 2, h - 1, lit ? "#ffe07a" : "#5f6a95");
-    if (lit) rect(g, x + 1, y + 3, 1, Math.max(1, h - 6), "#fff4bf");
-    rect(g, x + Math.floor(w / 2), y + 1, 1, h - 1, INKC);
-    if (h > 12) rect(g, x + 1, y + Math.floor(h / 2), w - 2, 1, INKC);
+  // 총안 성가퀴
+  const battle = (x0: number, y0: number, w: number) => {
+    rect(g, x0, y0 + 3, w, 3, STL); rect(g, x0, y0 + 5, w, 1, STD);
+    for (let x = x0; x < x0 + w; x += 6) { rect(g, x, y0, 4, 4, ST); rect(g, x, y0, 4, 1, STL); px(g, x + 3, y0 + 2, STD); px(g, x + 3, y0 + 3, STD); }
   };
-  const tower = (c: P, cx: number, w: number, tip: number, bodyTop: number, bottom: number, wins: number[]) => {
+  // 여러 칸 창(돌 틀 + 창살)
+  const win3 = (x: number, y: number, n: number, h: number) => {
+    const w = n * 6 + 1;
+    rect(g, x - 2, y - 2, w + 4, h + 4, STL); rect(g, x - 2, y + h + 1, w + 4, 1, STD);
+    rect(g, x, y, w, h, INKC);
+    for (let i = 0; i < n; i++) {
+      rect(g, x + 1 + i * 6, y + 1, 5, h - 2, glass); rect(g, x + 1 + i * 6, y + 1, 2, 2, glassHi);
+      rect(g, x + 1 + i * 6, y + Math.floor(h / 2), 5, 1, INKC); rect(g, x + 3 + i * 6, y + 1, 1, h - 2, INKC);
+    }
+  };
+  // 둥근 탑: 돌 + 허리띠 + 성가퀴
+  const turret = (cx: number, w: number, top: number, bottom: number, belts: number[]) => {
     const x0 = cx - Math.floor(w / 2);
-    brick(c, x0, bodyTop, w, bottom - bodyTop);
-    rect(g, x0 - 1, bodyTop - 1, w + 2, 2, c.stL); rect(g, x0 - 1, bodyTop + 1, w + 2, 1, c.stD);
-    cone(c, cx, tip, bodyTop - 1, Math.floor(w / 2) + 3);
-    for (const wy of wins) win(cx - 2, wy, 5, 10);
+    ash(x0, top + 6, w, bottom - top - 6);
+    rect(g, x0 + w - 2, top + 6, 2, bottom - top - 6, STD); rect(g, x0, top + 6, 1, bottom - top - 6, STL);
+    for (const by of belts) { rect(g, x0 - 1, by, w + 2, 3, STL); rect(g, x0 - 1, by + 2, w + 2, 1, STD); }
+    battle(x0 - 1, top, w + 2);
+  };
+  // 슬레이트 지붕 + 돌출창(도머)
+  const roof = (x0: number, x1: number, top: number, base: number, dormX: number) => {
+    for (let y = top; y < base; y++) for (let x = x0; x < x1; x++) {
+      let c = SL;
+      if ((y - top) % 4 === 3) c = SLD; else if ((x + Math.floor((y - top) / 4) * 3) % 8 === 0) c = SLD; else if ((y - top) % 4 === 0 && (x + Math.floor((y - top) / 4) * 3) % 8 === 4) c = SLL;
+      px(g, x, y, c);
+    }
+    rect(g, x0, base, x1 - x0, 2, STL); rect(g, x0, base + 1, x1 - x0, 1, STD);
+    // 도머
+    const dw = 14, dx = dormX, dtop = top + 2;
+    for (let y = 0; y < 9; y++) { const half = Math.round(y * 0.8) + 1; for (let x = dx + 7 - half; x <= dx + 6 + half; x++) px(g, x, dtop + y, TRIM); }
+    rect(g, dx + 1, dtop + 9, dw - 2, base - dtop - 9, GREY);
+    rect(g, dx + 3, dtop + 11, dw - 6, base - dtop - 12, INKC); rect(g, dx + 4, dtop + 12, dw - 8, base - dtop - 14, glass);
+    rect(g, dx + 6, dtop + 12, 1, base - dtop - 14, INKC);
   };
 
-  // 뒤줄(어둡게): 먼 탑들
-  tower(pal.back, 18, 14, 22, 40, 70, [46]);
-  tower(pal.back, 106, 14, 18, 38, 70, [44]);
-  tower(pal.back, 38, 10, 8, 30, 70, [36]);
-  tower(pal.back, 86, 10, 12, 32, 70, [38]);
-  tower(pal.back, 62, 20, -2, 20, 70, [28]);
-  star(62, -1 + 1); star(38, 8); star(86, 12); star(18, 22); star(106, 18);
-  flag(62, 3, "#e0605a");
-  // 중앙 탑의 시계
-  disc(g, 62, 35, 5, 5, INKC); disc(g, 62, 35, 3.6, 3.6, "#fff4d6"); rect(g, 62, 32, 1, 4, INKC); rect(g, 62, 35, 3, 1, INKC);
-
-  const f = pal.front;
-  // 대강당 긴 벽 + 총안
-  brick(f, 12, 62, 100, 28);
-  for (let x = 12; x < 112; x += 8) { rect(g, x, 58, 5, 4, f.st); rect(g, x, 58, 5, 1, f.stL); rect(g, x + 4, 58, 1, 4, f.stD); }
-  rect(g, 12, 62, 100, 1, f.stL);
-  // 부축 기둥 + 높은 창
-  for (const bx of [22, 40, 84, 102]) {
-    rect(g, bx - 2, 62, 4, 28, f.stL); rect(g, bx + 1, 62, 1, 28, f.stD);
-    px(g, bx - 1, 61, f.stL); px(g, bx, 61, f.stL);
+  // 굴뚝(뒤쪽 왼편)
+  ash(22, 6, 9, 44); rect(g, 21, 3, 11, 3, STL); rect(g, 21, 5, 11, 1, STD); rect(g, 29, 6, 2, 44, STD); rect(g, 21, 34, 11, 2, STL);
+  // 양옆 날개채: 석벽 + 지붕 + 창
+  ash(0, 56, 40, 34); ash(84, 56, 40, 34);
+  roof(0, 40, 40, 56, 12); roof(84, 124, 40, 56, 98);
+  for (const x of [4, 30, 88, 114]) rect(g, x, 56, 1, 1, STD);
+  win3(5, 60, 3, 9); win3(5, 77, 3, 9); win3(97, 60, 3, 9); win3(97, 77, 3, 9);
+  // 중앙 본채
+  ash(40, 16, 44, 74);
+  battle(40, 12, 44);
+  rect(g, 40, 16, 44, 2, STL);
+  win3(55, 22, 3, 12);                                              // 위층 세 칸 창
+  rect(g, 50, 40, 24, 2, STL);                                      // 돌출 창틀 윗단
+  win3(53, 44, 3, 11);                                              // 돌출 창(오리엘)
+  rect(g, 50, 58, 24, 6, STL); rect(g, 50, 63, 24, 1, STD);         // 장식 판
+  for (const x of [56, 62, 68]) { px(g, x, 60, STD); px(g, x - 1, 61, STD); px(g, x + 1, 61, STD); px(g, x, 62, STD); }
+  // 모서리 둥근 탑 둘(왼쪽이 더 높다)
+  turret(40, 12, 2, 90, [36, 70]); turret(84, 12, 6, 90, [40, 72]);
+  // 뾰족 아치 문(기존 도서관과 같은 위치·크기)
+  for (let y = 0; y < 26; y++) {
+    const hw = y < 6 ? Math.round(y * 2) : 12, x1 = 62 - hw, x2 = 61 + hw;
+    for (let x = x1 - 2; x <= x2 + 2; x++) px(g, x, 64 + y, STL);
   }
-  for (const wx of [27, 33, 89, 95]) win(wx - 2, 66, 5, 14);
-  // 문루(가운데) + 작은 첨탑 둘
-  brick(f, 46, 44, 32, 46);
-  rect(g, 45, 43, 34, 2, f.stL); rect(g, 45, 45, 34, 1, f.stD);
-  for (let x = 46; x < 78; x += 8) { rect(g, x, 40, 5, 4, f.st); rect(g, x, 40, 5, 1, f.stL); }
-  tower(f, 50, 8, 28, 40, 60, []); tower(f, 74, 8, 28, 40, 60, []);
-  star(50, 27); star(74, 27);
-  win(54, 48, 5, 10); win(65, 48, 5, 10);
-  disc(g, 61.5, 54, 0.1, 0.1, INKC);
-  // 문 (기존 도서관과 같은 위치·크기)
-  rect(g, 50, 66, 24, 24, INKC); rect(g, 51, 63, 22, 3, INKC); rect(g, 54, 61, 14, 2, INKC);
-  rect(g, 51, 67, 22, 23, "#7a4a2c"); rect(g, 52, 64, 20, 3, "#7a4a2c"); rect(g, 55, 62, 12, 2, "#7a4a2c");
-  rect(g, 61, 62, 2, 28, INKC);
-  for (const y of [70, 78]) rect(g, 51, y, 22, 1, "#5a3a22");
-  px(g, 59, 76, gold); px(g, 64, 76, gold);
-  // 앞쪽 모서리 둥근 탑
-  tower(f, 10, 16, 40, 56, 90, [62]); tower(f, 114, 16, 36, 54, 90, [60]);
-  star(10, 40); star(114, 36);
-  flag(114, 37, "#5aa0e0");
-  // 계단
-  rect(g, 8, 90, 108, 3, "#cfc9de"); rect(g, 8, 92, 108, 1, "#8f88a9");
-  rect(g, 40, 93, 44, 1, "#e6e1f0");
+  for (let y = 0; y < 26; y++) {
+    const hw = y < 6 ? Math.round(y * 2) : 10;
+    for (let x = 62 - hw; x <= 61 + hw; x++) px(g, x, 66 + y, INKC);
+  }
+  for (let y = 0; y < 22; y++) {
+    const hw = y < 5 ? Math.round(y * 1.9) : 9;
+    for (let x = 62 - hw; x <= 61 + hw; x++) px(g, x, 68 + y, lit ? (y > 8 ? "#ffcf7a" : "#7a5a3a") : "#2b3036");
+  }
+  rect(g, 61, 72, 2, 18, INKC);
+  // 계단과 받침
+  rect(g, 44, 90, 36, 2, "#cfc9bd"); rect(g, 40, 92, 44, 2, "#b8b2a6"); rect(g, 40, 94, 44, 1, STD);
+  rect(g, 0, 90, 124, 1, STD);
   return outline(g);
 }
 
