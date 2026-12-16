@@ -446,11 +446,10 @@ function brickGrid(opts: HouseOpts): Grid {
   arch(38, 49, 10, 9, ring); arch(39, 50, 8, 8, "#c9a23a"); arch(40, 51, 6, 7, w.glass);
   rect(g, 43, 51, 1, 7, "#c9a23a");
   rect(g, 35, 43, 3, 3, "#2e5a46"); px(g, 36, 44, "#d9e8d0");        // 작은 동그란 간판
-  rect(g, 22, 23, 3, 35, BD); rect(g, 25, 23, 1, 35, "#8a3a2e");   // 탑 뒤로 들어간 건물 벽의 그림자
   // ── 왼쪽 둥근 탑: 가로로 둥글게 음영 ──
-  const tcol = (x: number) => (x < 9 ? BL : x < 15 ? B : x < 19 ? "#8a3a2e" : BD);
+  const tcol = (_x: number) => B;
   bricks(5, 6, 17, 58, tcol);
-  rect(g, 20, 8, 2, 50, BD); rect(g, 19, 8, 1, 50, "#8a3a2e");
+  rect(g, 21, 8, 1, 50, INK);                                          // 탑과 건물 사이 테두리
   rect(g, 4, 3, 19, 3, "#3d3538"); rect(g, 4, 3, 19, 1, roofL);   // 어두운 지붕 턱
   px(g, 22, 3, null); px(g, 22, 5, null); px(g, 4, 3, null);
   for (const [y, h] of [[18, 10], [32, 10], [46, 9]] as [number, number][]) {   // 세로 창
