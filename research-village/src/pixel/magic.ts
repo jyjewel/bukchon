@@ -199,9 +199,15 @@ export function castleGrid(lit: boolean): Grid {
     battle(x0 - 1, top, w + 2, w === 5 ? 2 : 3, w === 7 || w === 5 ? 3 : 1);
   };
   // 격자창(돌 틀 없이 검은 틀 + 창살)
+  // 창살: 안쪽 칸이 홀수면 1칸, 짝수면 2칸을 가운데에 둬서 창 하나하나가 좌우·상하 대칭
+  const bar = (x: number, y: number, w: number, h: number, vert: boolean) => {
+    const iw = w - 2, ih = h - 2;
+    if (vert && iw >= 4) { const bw = iw % 2 ? 1 : 2; rect(g, x + 1 + (iw - bw) / 2, y + 1, bw, ih, INKC); }
+    if (ih >= 4) { const bh = ih % 2 ? 1 : 2; rect(g, x + 1, y + 1 + (ih - bh) / 2, iw, bh, INKC); }
+  };
   const pane = (x: number, y: number, w: number, h: number) => {
     rect(g, x - 1, y - 1, w + 2, h + 2, STL); rect(g, x, y, w, h, INKC); rect(g, x + 1, y + 1, w - 2, h - 2, glass);
-    rect(g, x + 1, y + 1, 2, 2, glassHi); if (w > 4) rect(g, x + Math.floor(w / 2), y + 1, 1, h - 2, INKC); rect(g, x + 1, y + Math.floor(h / 2), w - 2, 1, INKC);
+    bar(x, y, w, h, w > 4);
   };
   const win3 = (x: number, y: number, n: number, h: number) => {     // n칸 창: 칸 폭 6, 창살 1 → 전체 폭 n*7+1
     const w = n * 7 + 1;
@@ -251,9 +257,9 @@ export function castleGrid(lit: boolean): Grid {
   battle(51, 26, 22, 4, 2);
   rect(g, 51, 30, 22, 2, STL);
   const win4 = (y: number, h: number) => {                           // 두 칸 창(칸 폭 4, 전체 폭 12)
-    rect(g, 54, y - 2, 16, h + 4, STL); rect(g, 54, y + h + 1, 16, 1, STD);
+    rect(g, 54, y - 2, 16, h + 4, STL);
     rect(g, 56, y, 12, h, INKC);
-    for (const px0 of [57, 63]) { rect(g, px0, y + 1, 4, h - 2, glass); rect(g, px0, y + 1, 2, 2, glassHi); rect(g, px0, y + Math.floor(h / 2), 4, 1, INKC); }
+    for (const px0 of [57, 63]) { rect(g, px0, y + 1, 4, h - 2, glass); const ih = h - 2, bh = ih % 2 ? 1 : 2; rect(g, px0, y + 1 + (ih - bh) / 2, 4, bh, INKC); }
   };
   win4(36, 9);
   rect(g, 51, 50, 22, 2, STL);
