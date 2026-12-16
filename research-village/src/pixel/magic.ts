@@ -201,7 +201,7 @@ export function castleGrid(lit: boolean): Grid {
   // 격자창(돌 틀 없이 검은 틀 + 창살)
   const pane = (x: number, y: number, w: number, h: number) => {
     rect(g, x - 1, y - 1, w + 2, h + 2, STL); rect(g, x, y, w, h, INKC); rect(g, x + 1, y + 1, w - 2, h - 2, glass);
-    rect(g, x + 1, y + 1, 2, 2, glassHi); rect(g, x + Math.floor(w / 2), y + 1, 1, h - 2, INKC); rect(g, x + 1, y + Math.floor(h / 2), w - 2, 1, INKC);
+    rect(g, x + 1, y + 1, 2, 2, glassHi); if (w > 4) rect(g, x + Math.floor(w / 2), y + 1, 1, h - 2, INKC); rect(g, x + 1, y + Math.floor(h / 2), w - 2, 1, INKC);
   };
   const win3 = (x: number, y: number, n: number, h: number) => {     // n칸 창: 칸 폭 6, 창살 1 → 전체 폭 n*7+1
     const w = n * 7 + 1;
@@ -236,15 +236,15 @@ export function castleGrid(lit: boolean): Grid {
     }
     rect(g, x0, 52, 16, 2, STL); rect(g, x0, 53, 16, 1, STD);
     pane(x0 + 5, 41, 6, 6);
-    for (const y of [58, 70, 80]) { pane(x0 + 2, y, 5, 7); pane(x0 + 9, y, 5, 7); }
+    for (const y of [58, 69, 80]) { pane(x0 + 2, y, 4, 6); pane(x0 + 10, y, 4, 6); }
   }
   // 양옆 날개채: 석벽 + 슬레이트 지붕 + 도머 넷 + 세 칸씩 두 줄 창
   for (const [wx0, wx1] of [[16, 48], [76, 108]] as [number, number][]) {
     ash(wx0, 55, wx1 - wx0, 35);
     slate(wx0, wx1, 42, 55);
     rect(g, wx0, 55, wx1 - wx0, 1, STL);
-    for (let i = 0; i < 4; i++) dormer(wx0 + 1 + Math.round(i * 6.6), 46);
-    for (const y of [63, 77]) for (let i = 0; i < 3; i++) pane(wx0 + 2 + i * 8, y, 6, 8);
+    for (let i = 0; i < 4; i++) dormer(wx0 + 1 + i * 8, 46);
+    for (const y of [61, 76]) for (let i = 0; i < 3; i++) pane(wx0 + 3 + i * 10, y, 6, 9);
   }
   // 중앙 탑(정면, 폭 22): 본체 + 성가퀴 + 창 + 아치 문
   ash(51, 30, 22, 60);
