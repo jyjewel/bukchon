@@ -263,7 +263,7 @@ export function castleGrid(lit: boolean): Grid {
   };
   win4(36, 9);
   rect(g, 51, 50, 22, 2, STL);
-  win4(55, 6);
+  win4(55, 7);
   rect(g, 54, 65, 16, 3, STL); rect(g, 54, 67, 16, 1, STD);          // 장식 판
   for (const x of [57]) { rect(g, x, 65, 3, 2, ST); px(g, x + 1, 65, STD); }
   // 모서리 둥근 탑 둘(폭 5)
