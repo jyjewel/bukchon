@@ -10,6 +10,7 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  { id: "2026-12-17-fishing", date: "12월 17일", title: "연못가에서 낚시를 해요! 생선은 반려동물에게 줘요", body: "" },
   { id: "2026-12-17-greenhouse", date: "12월 17일", title: "연구실 건물에 ‘유리 온실 연구실’이 생겼고, ‘붉은 벽돌집’ 디자인이 새로워졌어요. 설정에서 바꿔 보세요", body: "" },
   { id: "2026-12-15-brick-house", date: "12월 15일", title: "연구실 건물에 ‘붉은 벽돌집’이 생겼어요. 설정에서 바꿔 보세요", body: "" },
   { id: "2026-12-07-raccoon-treats", date: "12월 7일", title: "도서관에서 공부하면 간식을 줘요!", body: "" },
