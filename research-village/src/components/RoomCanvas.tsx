@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { takeFish } from "@/lib/fish";
 import { currentPhase } from "@/lib/time";
 import type { BoardTab, Resident } from "@/lib/types";
 import { normalizeLabStyle } from "@/lib/labStyle";
@@ -23,6 +24,9 @@ export default function RoomCanvas({
   owner: Resident; inside: boolean; studying: boolean; boardCount: number; postitColors: string[]; shelf: string[]; favs?: { shelf: number; color: string }[]; gifts?: string[]; tips?: number; badges?: string[]; onShelf?: (k: "results" | "favs" | "badges") => void; calendar?: { days: Record<string, number>; today: string } | null; onCalendar?: () => void; bouquet?: boolean; note?: string; onPick?: (t: BoardTab) => void; onPortal?: () => void; onOpen?: () => void; onDesk?: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [petMsg, setPetMsg] = useState<string | null>(null);   // 반려동물에게 생선을 줬을 때(또는 없을 때) 잠깐 뜨는 말
+  useEffect(() => { if (!petMsg) return; const t = setTimeout(() => setPetMsg(null), 1800); return () => clearTimeout(t); }, [petMsg]);
+  const hasPet = normalizeLabStyle(owner.profile.lab_style).pet !== "none";
   const avatarKey = JSON.stringify(owner.profile.avatar);
   const pcKey = postitColors.join(","), shelfKey = shelf.join(","), giftKey = gifts.join(","), favKey = favs.map((f) => `${f.shelf}:${f.color}`).join(","), badgeKey = badges.slice(0, 5).join(","), calKey = calendar ? `${calendar.today}|${Object.entries(calendar.days).filter(([d]) => d.startsWith(calendar.today.slice(0, 7))).map(([d, v]) => `${d}:${v}`).join(",")}` : "";
   const styleKey = JSON.stringify(normalizeLabStyle(owner.profile.lab_style));
@@ -62,6 +66,8 @@ export default function RoomCanvas({
       {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(50, 35, 11, 12)} aria-label="공부 달력 열기" onClick={onCalendar} />}
       {onDesk && <button type="button" className="scene-hit" style={pos(50, 40, 46, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
       {onPortal && <button type="button" className="scene-hit" style={pos(PORTAL_HOLE.x - 8, PORTAL_HOLE.y - 9, 17, 12)} aria-label="포탈 — 눌러서 다른 연구실로 건너가기" onClick={onPortal} />}
+      {hasPet && <button type="button" className="scene-hit" style={pos(96, 60, 32, 24)} aria-label="반려동물에게 생선 주기" onClick={() => setPetMsg(takeFish() ? "냠냠! ♥" : "생선이 없어요. 연못에서 낚시해 보세요")} />}
+      {petMsg && <p className="scene-label" style={{ top: "52%", left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", zIndex: 5 }}>{petMsg}</p>}
       {note && <p className="scene-label" style={{ top: "88%" }}>{note}</p>}
     </div>
   );

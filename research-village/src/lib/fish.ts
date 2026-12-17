@@ -1,0 +1,25 @@
+/** 낚시 기록(이 기기에만 저장): 연못에서 앉은 횟수와 가진 생선 수. 3번 앉을 때마다 생선 한 마리. */
+const KEY_TRIPS = "village.fishTrips", KEY_FISH = "village.fish";
+
+function read(k: string): number {
+  try { const n = Number(localStorage.getItem(k)); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; } catch { return 0; }
+}
+function write(k: string, n: number) { try { localStorage.setItem(k, String(n)); } catch { /* 저장 못 해도 괜찮다 */ } }
+
+export const fishCount = () => read(KEY_FISH);
+
+/** 연못에서 한 번 앉았다. 3번째면 생선을 얻고 true */
+export function sitAtPond(): boolean {
+  const t = read(KEY_TRIPS) + 1;
+  if (t >= 3) { write(KEY_TRIPS, 0); write(KEY_FISH, read(KEY_FISH) + 1); return true; }
+  write(KEY_TRIPS, t);
+  return false;
+}
+
+/** 생선을 한 마리 쓴다. 없으면 false */
+export function takeFish(): boolean {
+  const n = read(KEY_FISH);
+  if (n <= 0) return false;
+  write(KEY_FISH, n - 1);
+  return true;
+}
