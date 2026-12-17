@@ -174,7 +174,7 @@ export function castleGrid(lit: boolean): Grid {
   const INKC = "#3a2a33";
   const ST = "#b2aa99", STL = "#d5cdbb", STD = "#8c8474", MORT = "#8e8678";
   const SL = "#8197b4", SLL = "#9db1ca", SLD = "#687e9c", TRIM = "#8a3a3a", GREY = "#8a9a92";
-  const glass = lit ? "#ffe07a" : "#46535b", glassHi = lit ? "#fff4bf" : "#6d7e88";
+  const glass = lit ? "#ffe07a" : "#a8d6ee", glassHi = lit ? "#fff4bf" : "#6d7e88";
   // 돌 쌓기: 한 줄 5칸, 돌 폭은 제각각
   const ash = (x0: number, y0: number, w: number, h: number) => {
     for (let y = y0; y < y0 + h; y++) {
