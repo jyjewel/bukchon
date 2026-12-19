@@ -30,7 +30,6 @@ export default function RoomCanvas({
   useEffect(() => { if (!petMsg) return; const t = setTimeout(() => setPetMsg(null), 1800); return () => clearTimeout(t); }, [petMsg]);
   const actRef = useRef<{ kind: "hop" | "shake" | "nod"; start: number } | null>(null);   // 생선 받은 동물의 동작
   const drawRef = useRef<() => void>(() => {});
-  const [menu, setMenu] = useState(false);   // 동물을 누르면 뜨는 작은 메뉴(쓰다듬기 / 생선 주기)
   const playAct = () => {
     const kinds = ["hop", "shake", "nod"] as const;
     actRef.current = { kind: kinds[Math.floor(Math.random() * kinds.length)], start: performance.now() };
@@ -78,18 +77,11 @@ export default function RoomCanvas({
       {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(50, 35, 11, 12)} aria-label="공부 달력 열기" onClick={onCalendar} />}
       {onDesk && <button type="button" className="scene-hit" style={pos(50, 40, 46, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
       {onPortal && <button type="button" className="scene-hit" style={pos(PORTAL_HOLE.x - 8, PORTAL_HOLE.y - 9, 17, 12)} aria-label="포탈 — 눌러서 다른 연구실로 건너가기" onClick={onPortal} />}
-      {hasPet && <button type="button" className="scene-hit" style={pos(96, 60, 32, 24)} aria-label="반려동물 — 눌러서 쓰다듬기·생선 주기" onClick={() => setMenu((m) => !m)} />}
-      {hasPet && menu && (
-        <div className="absolute z-10 flex gap-1" style={{ left: "52%", top: "58%" }}>
-          <button type="button" className="btn btn-sm" onClick={() => { setMenu(false); setPetMsg(PET_TALK[Math.floor(Math.random() * PET_TALK.length)]); playAct(); }}>쓰다듬기</button>
-          <button type="button" className="btn btn-sm" onClick={() => {
-            setMenu(false);
-            if (!takeFish()) { setPetMsg("생선이 없어요. 연못에서 낚시해 보세요"); return; }
-            setPetMsg(`${eatReaction()} (남은 생선 ${fishCount()}마리)`);
-            playAct();
-          }}>생선 주기 ({fishCount()})</button>
-        </div>
-      )}
+      {hasPet && <button type="button" className="scene-hit" style={pos(96, 60, 32, 24)} aria-label="반려동물 — 눌러서 생선 주기" onClick={() => {
+        if (takeFish()) setPetMsg(`${eatReaction()} (남은 생선 ${fishCount()}마리)`);
+        else setPetMsg(`${PET_TALK[Math.floor(Math.random() * PET_TALK.length)]} (생선은 연못에서 낚시로 얻어요)`);   // 생선이 없으면 쓰다듬어 준다
+        playAct();
+      }} />}
       {petMsg && <p className="scene-label" style={{ top: "52%", left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", zIndex: 5 }}>{petMsg}</p>}
       {note && <p className="scene-label" style={{ top: "88%" }}>{note}</p>}
     </div>
