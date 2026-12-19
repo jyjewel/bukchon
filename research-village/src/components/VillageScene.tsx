@@ -117,6 +117,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const petFed = useRef(-99999);                           // 마눌고양이에게 생선을 준 시각
   const fishDone = useRef(false);                          // 이번에 앉은 것을 이미 셌는지
   const fishMsg = useRef(-99999);                          // "생선 획득!" 말풍선을 띄운 시각
+  const [catMenu, setCatMenu] = useState<{ left: string; top: string } | null>(null);   // 마눌고양이를 누르면 뜨는 메뉴
   const petAt = useRef(0);   // 마눌고양이를 쓰다듬은 시각(하트가 떠오른다)
   // 새 글이 있는 집 자리 → 새가 앉기 시작한 시각(-1: 아직 안 그림). 이미 앉은 새는 그대로 둔다
   const sparkRef = useRef(new Map<number, number>());
@@ -754,7 +755,13 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       <button type="button" className="scene-hit" style={pct(ORB_POS.x - 10, ORB_POS.y - ORB_H, 20, ORB_H + 1)} aria-label="소원구슬 — 눌러서 소원 빌기" onClick={() => onOrb?.()} />
       {truck && <button type="button" className="scene-hit" style={pct(TRUCK_POS.x - TRUCK_W / 2, TRUCK_POS.y - TRUCK_H + 3, TRUCK_W, TRUCK_H - 4)} aria-label={truck === "night" ? "새벽 야식 트럭 — 눌러서 메뉴 보기" : "아침 밥차 — 눌러서 메뉴 보기"} onClick={() => onTruck?.()} />}
       {monument && !monument.broken_at && canBreakMonument && <button type="button" className="scene-hit" style={pct(MON_POS.x - Math.floor(MON_W / 2), MON_POS.y - MON_H + 1, MON_W, MON_H - 2)} aria-label="비석" onClick={() => onBreakMonument?.()} />}
-      <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 눌러서 쓰다듬기" onClick={() => { petAt.current = performance.now(); if (takeFish()) { petFed.current = performance.now(); petSay.current = eatReaction(); } }} />
+      <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 눌러서 쓰다듬기·생선 주기" onClick={() => { const st = manulBtn.current?.style; setCatMenu((m) => (m ? null : { left: st?.left ?? "50%", top: st?.top ?? "50%" })); }} />
+      {catMenu && (
+        <div className="absolute z-10 flex gap-1" style={{ left: catMenu.left, top: catMenu.top, transform: "translate(-30%, -110%)" }}>
+          <button type="button" className="btn btn-sm" onClick={() => { petAt.current = performance.now(); setCatMenu(null); }}>쓰다듬기</button>
+          <button type="button" className="btn btn-sm" onClick={() => { setCatMenu(null); if (takeFish()) { petAt.current = performance.now(); petFed.current = performance.now(); petSay.current = eatReaction(); } else { petFed.current = performance.now(); petSay.current = "생선이 없어요"; } }}>생선 주기 ({fishCount()})</button>
+        </div>
+      )}
       <button ref={santaBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="산타 할아버지 — 눌러서 선물 받기" onClick={() => onSanta?.()} />
       {boardNew > 0 && <span className="sr-only" role="status" aria-label={`게시판에 안 읽은 새 글 ${boardNew}개`}>게시판에 새 글이 있어요</span>}
       <button type="button" className="scene-hit" style={pct(BOARD.x - 17, BOARD.y - 33, 34, 34)} aria-label="마을 게시판 — 눌러서 소식 보기" onClick={() => onPlace("board")} />
