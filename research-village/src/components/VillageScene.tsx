@@ -11,7 +11,7 @@ import { labTitle, signLines } from "@/lib/labName";
 import { SANTA_AVATAR, rudolphGrid, sackGrid } from "@/pixel/santa";
 import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
-import { fishCount, sitAtPond, takeFish } from "@/lib/fish";
+import { eatReaction, fishCount, sitAtPond, takeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
 import { BIRD_KINDS, birdGrid } from "@/pixel/birds";
@@ -113,6 +113,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const santaBtn = useRef<HTMLButtonElement>(null);
   const manulBtn = useRef<HTMLButtonElement>(null);
   const fishSince = useRef(new Map<string, number>());   // 연못가에 멈춘 시각
+  const petSay = useRef("냠냠!");
   const petFed = useRef(-99999);                           // 마눌고양이에게 생선을 준 시각
   const fishDone = useRef(false);                          // 이번에 앉은 것을 이미 셌는지
   const fishMsg = useRef(-99999);                          // "생선 획득!" 말풍선을 띄운 시각
@@ -319,7 +320,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             if (fade < 1) { for (let i = 0; i < 4; i++) { b.fillStyle = (tick + i) % 4 < 2 ? "#fff6b8" : "#ffd6e0"; b.fillRect(x - 10 + ((i * 7 + tick) % 20), y - 16 + ((i * 5 + tick * 2) % 14), 1, 1); } }
             if (performance.now() - petFed.current < 2500) {
               b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
-              b.strokeStyle = "#3a2a33"; b.strokeText("냠냠!", x, y - MANUL_H - 6); b.fillStyle = "#ffd6e0"; b.fillText("냠냠!", x, y - MANUL_H - 6); b.restore();
+              b.strokeStyle = "#3a2a33"; b.strokeText(petSay.current, x, y - MANUL_H - 6); b.fillStyle = "#ffd6e0"; b.fillText(petSay.current, x, y - MANUL_H - 6); b.restore();
             }
             if (hp < 1.6) {
               const heart = sp("heart", () => heartGrid());
@@ -753,7 +754,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       <button type="button" className="scene-hit" style={pct(ORB_POS.x - 10, ORB_POS.y - ORB_H, 20, ORB_H + 1)} aria-label="소원구슬 — 눌러서 소원 빌기" onClick={() => onOrb?.()} />
       {truck && <button type="button" className="scene-hit" style={pct(TRUCK_POS.x - TRUCK_W / 2, TRUCK_POS.y - TRUCK_H + 3, TRUCK_W, TRUCK_H - 4)} aria-label={truck === "night" ? "새벽 야식 트럭 — 눌러서 메뉴 보기" : "아침 밥차 — 눌러서 메뉴 보기"} onClick={() => onTruck?.()} />}
       {monument && !monument.broken_at && canBreakMonument && <button type="button" className="scene-hit" style={pct(MON_POS.x - Math.floor(MON_W / 2), MON_POS.y - MON_H + 1, MON_W, MON_H - 2)} aria-label="비석" onClick={() => onBreakMonument?.()} />}
-      <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 눌러서 쓰다듬기" onClick={() => { petAt.current = performance.now(); if (takeFish()) petFed.current = performance.now(); }} />
+      <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 눌러서 쓰다듬기" onClick={() => { petAt.current = performance.now(); if (takeFish()) { petFed.current = performance.now(); petSay.current = eatReaction(); } }} />
       <button ref={santaBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="산타 할아버지 — 눌러서 선물 받기" onClick={() => onSanta?.()} />
       {boardNew > 0 && <span className="sr-only" role="status" aria-label={`게시판에 안 읽은 새 글 ${boardNew}개`}>게시판에 새 글이 있어요</span>}
       <button type="button" className="scene-hit" style={pct(BOARD.x - 17, BOARD.y - 33, 34, 34)} aria-label="마을 게시판 — 눌러서 소식 보기" onClick={() => onPlace("board")} />
