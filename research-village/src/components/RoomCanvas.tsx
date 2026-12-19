@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { fishCount, takeFish } from "@/lib/fish";
+import { eatReaction, fishCount, takeFish } from "@/lib/fish";
 import { currentPhase } from "@/lib/time";
 import type { BoardTab, Resident } from "@/lib/types";
 import { normalizeLabStyle } from "@/lib/labStyle";
 import { paint } from "@/pixel/core";
 import { PORTAL_HOLE, ROOM_H, ROOM_W, roomGrid } from "@/pixel/room";
+
+const PET_TALK = ["골골~", "좋아, 좋아!", "기분 좋다 ♥", "더 쓰다듬어 줘~"];
 
 /** 달력 열쇠(날짜|날짜:초,…)를 다시 풀어 그림에 넘긴다 */
 function parseCal(k: string) {
@@ -26,6 +28,14 @@ export default function RoomCanvas({
   const ref = useRef<HTMLCanvasElement>(null);
   const [petMsg, setPetMsg] = useState<string | null>(null);   // 반려동물에게 생선을 줬을 때(또는 없을 때) 잠깐 뜨는 말
   useEffect(() => { if (!petMsg) return; const t = setTimeout(() => setPetMsg(null), 1800); return () => clearTimeout(t); }, [petMsg]);
+  const actRef = useRef<{ kind: "hop" | "shake" | "nod"; start: number } | null>(null);   // 생선 받은 동물의 동작
+  const drawRef = useRef<() => void>(() => {});
+  const [menu, setMenu] = useState(false);   // 동물을 누르면 뜨는 작은 메뉴(쓰다듬기 / 생선 주기)
+  const playAct = () => {
+    const kinds = ["hop", "shake", "nod"] as const;
+    actRef.current = { kind: kinds[Math.floor(Math.random() * kinds.length)], start: performance.now() };
+    const iv = setInterval(() => { drawRef.current(); if (!actRef.current || performance.now() - actRef.current.start > 1700) { actRef.current = null; clearInterval(iv); drawRef.current(); } }, 140);
+  };
   const hasPet = normalizeLabStyle(owner.profile.lab_style).pet !== "none";
   const avatarKey = JSON.stringify(owner.profile.avatar);
   const pcKey = postitColors.join(","), shelfKey = shelf.join(","), giftKey = gifts.join(","), favKey = favs.map((f) => `${f.shelf}:${f.color}`).join(","), badgeKey = badges.slice(0, 5).join(","), calKey = calendar ? `${calendar.today}|${Object.entries(calendar.days).filter(([d]) => d.startsWith(calendar.today.slice(0, 7))).map(([d, v]) => `${d}:${v}`).join(",")}` : "";
@@ -37,10 +47,12 @@ export default function RoomCanvas({
     const draw = () => {
       paint(ctx, roomGrid({
         slot: owner.slot, avatar: JSON.parse(avatarKey), inside, studying, phase: currentPhase(), frame,
+        petAct: actRef.current ? { kind: actRef.current.kind, t: Math.floor((performance.now() - actRef.current.start) / 140) } : undefined,
         boardCount, postitColors: pcKey ? pcKey.split(",") : [], shelf: shelfKey ? shelfKey.split(",") : [], gifts: giftKey ? giftKey.split(",") : [], tips, badges: badgeKey ? badgeKey.split(",") : [], calendar: calKey ? parseCal(calKey) : null, bouquet, style: JSON.parse(styleKey), favs: favKey ? favKey.split(",").map((x) => { const [s, c] = x.split(":"); return { shelf: Number(s), color: c }; }) : [],
       }), 0, 0);
       frame++;
     };
+    drawRef.current = draw;
     ctx.clearRect(0, 0, ROOM_W, ROOM_H);
     draw();
     const t = setInterval(draw, 700);
@@ -66,7 +78,18 @@ export default function RoomCanvas({
       {calendar && onCalendar && <button type="button" className="scene-hit" style={pos(50, 35, 11, 12)} aria-label="공부 달력 열기" onClick={onCalendar} />}
       {onDesk && <button type="button" className="scene-hit" style={pos(50, 40, 46, 14)} aria-label="책상에 건네기" onClick={onDesk} />}
       {onPortal && <button type="button" className="scene-hit" style={pos(PORTAL_HOLE.x - 8, PORTAL_HOLE.y - 9, 17, 12)} aria-label="포탈 — 눌러서 다른 연구실로 건너가기" onClick={onPortal} />}
-      {hasPet && <button type="button" className="scene-hit" style={pos(96, 60, 32, 24)} aria-label="반려동물에게 생선 주기" onClick={() => setPetMsg(takeFish() ? `냠냠! ♥ (남은 생선 ${fishCount()}마리)` : "생선이 없어요. 연못에서 낚시해 보세요")} />}
+      {hasPet && <button type="button" className="scene-hit" style={pos(96, 60, 32, 24)} aria-label="반려동물 — 눌러서 쓰다듬기·생선 주기" onClick={() => setMenu((m) => !m)} />}
+      {hasPet && menu && (
+        <div className="absolute z-10 flex gap-1" style={{ left: "52%", top: "58%" }}>
+          <button type="button" className="btn btn-sm" onClick={() => { setMenu(false); setPetMsg(PET_TALK[Math.floor(Math.random() * PET_TALK.length)]); playAct(); }}>쓰다듬기</button>
+          <button type="button" className="btn btn-sm" onClick={() => {
+            setMenu(false);
+            if (!takeFish()) { setPetMsg("생선이 없어요. 연못에서 낚시해 보세요"); return; }
+            setPetMsg(`${eatReaction()} (남은 생선 ${fishCount()}마리)`);
+            playAct();
+          }}>생선 주기 ({fishCount()})</button>
+        </div>
+      )}
       {petMsg && <p className="scene-label" style={{ top: "52%", left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", zIndex: 5 }}>{petMsg}</p>}
       {note && <p className="scene-label" style={{ top: "88%" }}>{note}</p>}
     </div>

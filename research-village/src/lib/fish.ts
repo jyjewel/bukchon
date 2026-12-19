@@ -23,3 +23,7 @@ export function takeFish(): boolean {
   write(KEY_FISH, n - 1);
   return true;
 }
+
+const REACTIONS = ["냠냠! ♥", "맛있다!", "꼬리를 살랑살랑 ~", "더 줘! 더 줘!", "행복해 ♥", "고마워! 쓰담쓰담 해 줘", "우와, 생선이다!", "배불러~"];
+/** 생선을 받은 동물의 반응(그때그때 다르게) */
+export const eatReaction = () => REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
