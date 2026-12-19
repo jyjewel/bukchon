@@ -165,8 +165,9 @@ export function drawLibraryXmas(b: CanvasRenderingContext2D, lib: { x: number; y
   }
 }
 
-const FULL_W = 124, FULL_H = 96, CASTLE_SCALE = 0.8;
-export const CASTLE_W = Math.round((FULL_W + 2) * CASTLE_SCALE), CASTLE_H = Math.round(FULL_H * CASTLE_SCALE);
+const FULL_W = 124, FULL_H = 96;
+/** 마을에 찍히는 크기(논리 픽셀). 그림은 126×96 이고 80%로 찍는다 */
+export const CASTLE_W = 101, CASTLE_H = 77, CASTLE_DRAW = 0.8;
 
 /** 마법의 성 도서관: 중앙고등학교 본관(정면) 모양. 총안 성가퀴 중앙 탑과 모서리 둥근 탑, 양옆 슬레이트 지붕 날개채(도머 창 넷), 양 끝의 박공 석조 동. 바닥 가운데는 (62, 94) */
 function castleFull(lit: boolean): Grid {
@@ -282,32 +283,14 @@ function castleFull(lit: boolean): Grid {
   return g;
 }
 
-/** 마법의 성: 양옆에 한 칸씩 여유를 둬 맨 바깥에도 테두리가 생기게 하고, 80%로 줄인다.
- *  줄일 때는 겹치는 면적이 가장 큰 색을 고르되, 얇은 창살(테두리색)은 가중치를 줘서 사라지지 않게 한다. */
+/** 마법의 성: 양옆에 한 칸씩 여유를 둬 맨 바깥에도 테두리가 생기게 한다.
+ *  그림은 원래 해상도(126×96)로 두고, 마을에서는 80% 크기(CASTLE_W × CASTLE_H)로 찍는다. */
 export function castleGrid(lit: boolean): Grid {
-  const f = castleFull(lit), pw = FULL_W + 2;
-  const out = grid(CASTLE_W, CASTLE_H);
-  const k = pw / CASTLE_W, kh = FULL_H / CASTLE_H;
-  for (let ty = 0; ty < CASTLE_H; ty++) for (let tx = 0; tx < CASTLE_W; tx++) {
-    const x0 = tx * k, x1 = (tx + 1) * k, y0 = ty * kh, y1 = (ty + 1) * kh;
-    const score = new Map<string, number>();
-    let filled = 0, total = 0;
-    for (let sy = Math.floor(y0); sy < Math.ceil(y1); sy++) for (let sx = Math.floor(x0); sx < Math.ceil(x1); sx++) {
-      const wgt = (Math.min(x1, sx + 1) - Math.max(x0, sx)) * (Math.min(y1, sy + 1) - Math.max(y0, sy));
-      total += wgt;
-      const fx = sx - 1, c = fx < 0 || fx >= FULL_W || sy >= FULL_H ? null : f.d[sy * FULL_W + fx];
-      if (!c) continue;
-      filled += wgt;
-      score.set(c, (score.get(c) ?? 0) + wgt * (c === "#3a2a33" ? 1.7 : 1));
-    }
-    if (filled < total * 0.5) continue;
-    let best = "", bv = -1;
-    for (const [c, v] of score) if (v > bv) { bv = v; best = c; }
-    out.d[ty * CASTLE_W + tx] = best;
-  }
-  for (let y = 0; y < CASTLE_H; y++) for (let x = 0; x < Math.floor(CASTLE_W / 2); x++) out.d[y * CASTLE_W + (CASTLE_W - 1 - x)] = out.d[y * CASTLE_W + x];   // 줄이면서 생긴 좌우 어긋남을 다시 맞춘다
+  const f = castleFull(lit), out = grid(FULL_W + 2, FULL_H);
+  for (let y = 0; y < FULL_H; y++) for (let x = 0; x < FULL_W; x++) out.d[y * out.w + x + 1] = f.d[y * FULL_W + x];
   return outline(out);
 }
+export const CASTLE_SRC_W = FULL_W + 2, CASTLE_SRC_H = FULL_H;
 
 /** 오늘 눈이 오는 정도(0 = 안 옴, 1 = 조금, 2 = 보통, 3 = 펑펑). 한국 날짜로 정해서 모두에게 같다.
  *  겨울(12~2월)과 크리스마스 기간(11/25~)에만 오고, 날마다 무작위로 오는 날과 안 오는 날이 갈린다. 12/24·25는 늘 온다. */
