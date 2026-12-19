@@ -15,7 +15,7 @@ export const ROOM_H = 84;
 const WOOD = "#b98552", WOOD_D = "#8e5f3b", WOOD_L = "#dcaa72";
 
 /** 연구실 내부. 꾸미기 설정(style)이 벽지·바닥·커튼·러그·창밖 풍경·반려동물·소품에 쓰인다. */
-export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; bouquet?: boolean; favs?: { shelf: number; color: string }[]; style?: LabStyle }): Grid {
+export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; studying: boolean; phase: DayPhase; frame: number; boardCount: number; postitColors: string[]; shelf: string[]; gifts?: string[]; tips?: number; badges?: string[]; calendar?: { days: Record<string, number>; today: string } | null; bouquet?: boolean; favs?: { shelf: number; color: string }[]; style?: LabStyle; petAct?: { kind: "hop" | "shake" | "nod"; t: number } }): Grid {
   const st = opts.style ?? DEFAULT_LAB_STYLE;
   const wall = st.wall;
   const accent = st.accent; // 커튼·러그 색
@@ -559,23 +559,26 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
 
   // 학회 뱃지 보관함: 오른쪽 바닥에 선 작은 진열장(받은 뱃지가 있을 때만)
 
-  // 러그 위 반려동물
+  // 러그 위 반려동물 (생선을 받으면 폴짝·도리도리·끄덕끄덕하며 하트가 떠오른다)
+  const pa = opts.petAct, pt = pa ? pa.t : 0;
+  const pdx = pa?.kind === "shake" ? [0, -1, 0, 1][pt % 4] : 0, pdy = pa?.kind === "hop" ? (pt % 2 ? -3 : 0) : pa?.kind === "nod" ? (pt % 2 ? 1 : 0) : 0;
+  const petStamp = (src: Grid, ox: number, oy: number) => stamp(g, src, ox + pdx, oy + pdy);
   if (st.pet === "cat") {
     const cat = grid(13, 8);
     rect(cat, 2, 3, 9, 4, "#f2c98a"); rect(cat, 1, 2, 4, 4, "#f2c98a"); px(cat, 1, 1, "#f2c98a"); px(cat, 4, 1, "#f2c98a");
     rect(cat, 6, 3, 2, 4, "#e0a45c"); rect(cat, 9, 3, 1, 4, "#e0a45c"); px(cat, 11, 5, "#f2c98a"); px(cat, 11, 4, "#e0a45c");
     px(cat, 2, 4, "#3a2a33"); px(cat, 4, 4, "#3a2a33"); px(cat, 3, 5, "#f29aa8");
-    stamp(g, outline(cat), 104, 70);
+    petStamp(outline(cat), 104, 70);
   } else if (st.pet === "dog") {
     const dog = grid(15, 9);
     rect(dog, 3, 3, 9, 4, "#d9a066"); rect(dog, 1, 2, 5, 5, "#d9a066"); rect(dog, 1, 1, 2, 3, "#8a5a3a"); rect(dog, 5, 1, 1, 2, "#8a5a3a");
     rect(dog, 7, 3, 3, 3, "#f3dcb4"); rect(dog, 3, 6, 2, 2, "#c58c52"); rect(dog, 9, 6, 2, 2, "#c58c52");
     rect(dog, 12, 2, 2, 2, "#d9a066"); px(dog, 13, 1, "#d9a066");
     px(dog, 2, 4, "#3a2a33"); px(dog, 4, 4, "#3a2a33"); px(dog, 1, 5, "#3a2a33"); px(dog, 2, 6, "#e0605a");
-    stamp(g, outline(dog), 103, 69);
+    petStamp(outline(dog), 103, 69);
   } else if (st.pet === "poodle") {
     const poodle = poodleFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
-    stamp(g, poodle, 110, 78 - poodle.h);
+    petStamp(poodle, 110, 78 - poodle.h);
   } else if (st.pet === "squirrel") {
     // 다람쥐: 등에 검은 줄무늬, 크고 복슬한 꼬리, 도토리를 들고 있다
     const q = grid(13, 12);
@@ -586,7 +589,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(q, 2, 5, "#3a2a33"); px(q, 4, 5, "#3a2a33"); px(q, 1, 6, "#3a2a33"); px(q, 3, 7, "#f29aa8");
     rect(q, 2, 8, 3, 2, "#8a5a3a"); rect(q, 2, 8, 3, 1, "#c98a4e"); px(q, 3, 10, "#8a5a3a");                    // 도토리
     rect(q, 3, 11, 2, 1, "#8a5a3a"); rect(q, 6, 11, 2, 1, "#8a5a3a");
-    stamp(g, outline(q), 104, 69);
+    petStamp(outline(q), 104, 69);
   } else if (st.pet === "hedwig") {
     // 눈처럼 흰 부엉이(해리포터의 편지 배달 부엉이 풍): 흰 깃털에 회색 점, 노란 눈
     const o = grid(12, 14);
@@ -597,7 +600,7 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     rect(o, 3, 4, 2, 2, "#f2c230"); rect(o, 7, 4, 2, 2, "#f2c230"); px(o, 4, 5, "#3a2a33"); px(o, 7, 5, "#3a2a33");
     px(o, 5, 6, "#3a2a33"); px(o, 6, 6, "#3a2a33"); px(o, 5, 7, "#e0a45c");
     rect(o, 3, 13, 2, 1, "#caa24e"); rect(o, 7, 13, 2, 1, "#caa24e");
-    stamp(g, outline(o), 104, 65);
+    petStamp(outline(o), 104, 65);
   } else if (st.pet === "duo") {
     // 초록 부엉이(언어 학습 앱 마스코트 풍): 큰 흰 눈, 주황 부리와 발
     const o = grid(13, 14);
@@ -608,10 +611,16 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(o, 4, 4, "#3a2a33"); px(o, 5, 4, "#3a2a33"); px(o, 8, 4, "#3a2a33"); px(o, 9, 4, "#3a2a33"); px(o, 4, 5, "#3a2a33"); px(o, 9, 5, "#3a2a33");
     rect(o, 5, 6, 3, 2, "#ff9600"); px(o, 6, 8, "#ff9600");
     rect(o, 4, 13, 2, 1, "#ff9600"); rect(o, 8, 13, 2, 1, "#ff9600");
-    stamp(g, outline(o), 104, 65);
+    petStamp(outline(o), 104, 65);
     } else if (st.pet === "baby") {
     const baby = babyFrame(opts.frame % 5 === 4 ? 1 : 0);   // 3.5초마다 한 번 깜박인다
-    stamp(g, baby, 100, 80 - baby.h);
+    petStamp(baby, 100, 80 - baby.h);
+  }
+  if (pa) for (let i = 0; i < 3; i++) {                              // 하트가 위로 떠올라 사라진다
+    const age = pt - i * 2;
+    if (age < 0 || age > 5) continue;
+    const hx = 102 + i * 5, hy = 67 - age * 2;
+    for (const [dx, dy] of [[0, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [1, 3]] as [number, number][]) px(g, hx + dx, hy + dy, "#ff6f91");
   }
   return g;
 }
