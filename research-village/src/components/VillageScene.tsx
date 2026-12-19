@@ -13,7 +13,7 @@ import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { fishGrid } from "@/pixel/fish";
 import { eatReaction, fishCount, sitAtPond, takeFish } from "@/lib/fish";
-import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
+import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_DRAW, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
 import { BIRD_KINDS, birdGrid } from "@/pixel/birds";
 import { eatGrid } from "@/pixel/eat";
@@ -27,6 +27,7 @@ import {
 
 const PHASE_LABEL: Record<DayPhase, string> = { dawn: "새벽", day: "낮", dusk: "해질녘", night: "밤" };
 const TINT: Record<DayPhase, string | null> = { dawn: "#ffe3d2", day: null, dusk: "#ffc7a0", night: "#6f7fc4" };
+const SS = 5;   // 그림판 해상도 배율
 const SPEED = 2.4; // 한 프레임(1/30초)에 걷는 도트 수
 
 interface Walker { x: number; y: number; visible: boolean; moving: boolean; left: boolean; lib?: boolean }
@@ -149,9 +150,11 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
     const night = phase === "night";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const buf = document.createElement("canvas");
-    buf.width = W;
-    buf.height = H;
+    buf.width = W * SS;      // 마을 그림판은 5배 해상도: 논리 좌표는 그대로 두고, 고해상도 그림(성·고양이)만 더 촘촘히 찍는다
+    buf.height = H * SS;
     const b = buf.getContext("2d")!;
+    b.scale(SS, SS);
+    b.imageSmoothingEnabled = false;
     const cache = new Map<string, HTMLCanvasElement>();
     const sp = (key: string, build: () => ReturnType<typeof boardGrid>) => {
       let c = cache.get(key);
@@ -317,7 +320,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             b.save(); b.globalAlpha = Math.max(0, fade);
             shadow(x, y, 10);
             if (walking && hp >= 1.6 && !face) { b.translate(x * 2, 0); b.scale(-1, 1); }   // 걷는 그림은 왼쪽을 보고 있어서 오른쪽으로 갈 때 뒤집는다
-            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2);
+            b.drawImage(spr, x - MANUL_W / 2, y - MANUL_H + 2, MANUL_W, MANUL_H);
             b.restore();
             if (fade < 1) { for (let i = 0; i < 4; i++) { b.fillStyle = (tick + i) % 4 < 2 ? "#fff6b8" : "#ffd6e0"; b.fillRect(x - 10 + ((i * 7 + tick) % 20), y - 16 + ((i * 5 + tick * 2) % 14), 1, 1); } }
             if (performance.now() - petFed.current < 2500) {
@@ -436,7 +439,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       const libLit = night || residents.some((r) => r.shown === "library");
       const bich = libraryStyle === "bicheondang";
       const castle = libraryStyle === "castle" || (xmas && libraryStyle === "classic");   // 마법의 성: 마을 장이 고르거나, 크리스마스 기간엔 기본 도서관 대신
-      items.push({ y: LIBRARY.y, draw: () => b.drawImage(sp(`lib${libLit}${libraryStyle}${castle}${capped}`, () => { const g0 = castle ? castleGrid(libLit) : libraryGrid(libLit, libraryStyle as LibraryStyle); return capped ? snowCap(g0, castle ? 0.6 : 0.4, false) : g0; }), LIBRARY.x - (castle ? CASTLE_W : bich ? BICHEON_W : LIB_W) / 2, LIBRARY.y - (castle ? CASTLE_H : bich ? BICHEON_H : LIB_H) + 2) });
+      items.push({ y: LIBRARY.y, draw: () => { const img = sp(`lib${libLit}${libraryStyle}${castle}${capped}`, () => { const g0 = castle ? castleGrid(libLit) : libraryGrid(libLit, libraryStyle as LibraryStyle); return capped ? snowCap(g0, castle ? 0.6 : 0.4, false) : g0; }); const dx = LIBRARY.x - (castle ? CASTLE_W : bich ? BICHEON_W : LIB_W) / 2, dy = LIBRARY.y - (castle ? CASTLE_H : bich ? BICHEON_H : LIB_H) + 2; if (castle) b.drawImage(img, dx, dy, img.width * CASTLE_DRAW, img.height * CASTLE_DRAW); else b.drawImage(img, dx, dy); } });
 
       if (eve) for (const c of CANDLES) items.push({ y: 400, draw: () => drawCandle(b, candleImg, c, tick) });
       if (eve && !reduced) items.push({ y: 401, draw: () => drawOwl(b, tick, W) });
@@ -735,7 +738,8 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       }
 
       const ctx = canvas.getContext("2d")!;
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = buf.width > canvas.width;   // 5배 그림판을 작게 줄일 때만 부드럽게
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
     };
     raf = requestAnimationFrame(frame);
