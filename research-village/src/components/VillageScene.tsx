@@ -11,6 +11,7 @@ import { labTitle, signLines } from "@/lib/labName";
 import { SANTA_AVATAR, rudolphGrid, sackGrid } from "@/pixel/santa";
 import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
+import { fishGrid } from "@/pixel/fish";
 import { eatReaction, fishCount, sitAtPond, takeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
@@ -546,9 +547,18 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
               const bobY = wy + (Math.floor(tick / 18) % 3 === 0 ? 1 : 0);
               b.fillStyle = "#e0605a"; b.fillRect(wx - 1, bobY, 2, 2); b.fillStyle = "#ffffff"; b.fillRect(wx - 1, bobY, 2, 1);
               if (r.user_id === data.current.myId) {
-                const got = performance.now() - fishMsg.current < 3000, txt = got ? `생선 획득! (${fishCount()}마리)` : `생선 ${fishCount()}마리`;
-                b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
-                b.strokeStyle = "#3a2a33"; b.strokeText(txt, x, y - AV_H - 6); b.fillStyle = got ? "#ffe27a" : "#ffffff"; b.fillText(txt, x, y - AV_H - 6); b.restore();
+                const e = performance.now() - fishMsg.current, got = e < 2800, n = fishCount();
+                const hx0 = x, hy0 = y - AV_H - 7;
+                if (got && e < 700) {                              // 찌 쪽 물에서 튀어 올라 머리 위로 포물선을 그린다
+                  const u = e / 700;
+                  b.drawImage(sp(`fish${Math.floor(e / 90) % 2}`, () => fishGrid((Math.floor(e / 90) % 2) as 0 | 1)), Math.round(wx + (hx0 - wx) * u - 6), Math.round(wy + (hy0 - wy) * u - Math.sin(Math.PI * u) * 16 - 3));
+                } else {
+                  const hop = got ? -Math.abs(Math.sin(e / 95)) * 3 : 0, fr = got ? (Math.floor(e / 100) % 2) as 0 | 1 : 0;
+                  b.drawImage(sp(`fish${fr}`, () => fishGrid(fr)), Math.round(hx0 - 12), Math.round(hy0 - 3 + hop));
+                  b.save(); b.textAlign = "left"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+                  b.strokeStyle = "#3a2a33"; b.strokeText(`×${n}`, hx0 + 1, hy0); b.fillStyle = got ? "#ffe27a" : "#ffffff"; b.fillText(`×${n}`, hx0 + 1, hy0); b.restore();
+                  if (got) { b.fillStyle = "#fff6b0"; for (let i = 0; i < 4; i++) b.fillRect(hx0 - 14 + ((i * 9 + Math.floor(e / 60) * 3) % 28), hy0 - 8 + ((i * 5 + Math.floor(e / 80)) % 6), 1, 1); }
+                }
               }
             }
             if (!w.moving && !r.say && !fishing) b.drawImage(sp(`b${r.shown}`, () => bubbleGrid(r.shown)), x - 6, y - AV_H - 13 - ((slow + r.slot) % 2));
