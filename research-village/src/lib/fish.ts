@@ -27,3 +27,14 @@ export function takeFish(): boolean {
 const REACTIONS = ["냠냠! ♥", "맛있다!", "꼬리를 살랑살랑 ~", "더 줘! 더 줘!", "행복해 ♥", "고마워! 쓰담쓰담 해 줘", "우와, 생선이다!", "배불러~"];
 /** 생선을 받은 동물의 반응(그때그때 다르게) */
 export const eatReaction = () => REACTIONS[Math.floor(Math.random() * REACTIONS.length)];
+
+/** 연목구어 나무: 하루에 한 번 생선이 떨어진다(한국 날짜 기준). 이미 받았으면 false */
+export function treeFish(): boolean {
+  const day = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  try {
+    if (localStorage.getItem("village.treeFish") === day) return false;
+    localStorage.setItem("village.treeFish", day);
+  } catch { return false; }
+  write(KEY_FISH, read(KEY_FISH) + 1);
+  return true;
+}

@@ -12,7 +12,7 @@ import { SANTA_AVATAR, rudolphGrid, sackGrid } from "@/pixel/santa";
 import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { fishGrid } from "@/pixel/fish";
-import { eatReaction, fishCount, sitAtPond, takeFish } from "@/lib/fish";
+import { eatReaction, fishCount, sitAtPond, takeFish, treeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_DRAW, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
 import { BIRD_KINDS, birdGrid } from "@/pixel/birds";
@@ -27,6 +27,7 @@ import {
 
 const PHASE_LABEL: Record<DayPhase, string> = { dawn: "새벽", day: "낮", dusk: "해질녘", night: "밤" };
 const TINT: Record<DayPhase, string | null> = { dawn: "#ffe3d2", day: null, dusk: "#ffc7a0", night: "#6f7fc4" };
+const FISH_TREE = 10;   // 눌러서 생선이 나오는 나무(TREES 의 번째)
 const SS = 5;   // 그림판 해상도 배율
 const SPEED = 2.4; // 한 프레임(1/30초)에 걷는 도트 수
 
@@ -117,6 +118,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const fishSince = useRef(new Map<string, number>());   // 연못가에 멈춘 시각
   const petSay = useRef("냠냠!");
   const petFed = useRef(-99999);                           // 마눌고양이에게 생선을 준 시각
+  const treeAt = useRef({ at: -99999, got: false });   // 연목구어 나무를 누른 시각과 결과
   const fishDone = useRef(false);                          // 이번에 앉은 것을 이미 셌는지
   const fishMsg = useRef(-99999);                          // "생선 획득!" 말풍선을 띄운 시각
   const petAt = useRef(0);   // 마눌고양이를 쓰다듬은 시각(하트가 떠오른다)
@@ -272,7 +274,23 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         b.fillRect(Math.round(x - rx), Math.round(y - 1), rx * 2, 2);
         b.fillRect(Math.round(x - rx + 2), Math.round(y - 2), rx * 2 - 4, 4);
       };
-      for (const t of trees) items.push({ y: t.y, draw: () => { shadow(t.x, t.y, 10); b.drawImage(t.c, t.x - 17, t.y - TREE_H + 2); } });
+      for (const [ti, t] of trees.entries()) items.push({ y: t.y, draw: () => {
+        shadow(t.x, t.y, 10); b.drawImage(t.c, t.x - 17, t.y - TREE_H + 2);
+        if (ti === FISH_TREE) {                          // 연목구어 나무: 눌러서 생선이 떨어질 때
+          const e = performance.now() - treeAt.current.at;
+          if (e < 3200) {
+            if (treeAt.current.got && e < 900) {         // 가지에서 생선이 툭 떨어져 튕긴다
+              const u = e / 900, fy = t.y - TREE_H + 8 + (t.y - 6 - (t.y - TREE_H + 8)) * u * u, bounce = u > 0.8 ? Math.abs(Math.sin((u - 0.8) * 25)) * -3 : 0;
+              b.drawImage(sp(`fish${Math.floor(e / 90) % 2}`, () => fishGrid((Math.floor(e / 90) % 2) as 0 | 1)), Math.round(t.x - 7), Math.round(fy + bounce));
+            } else if (treeAt.current.got) {
+              b.drawImage(sp(`fish${Math.floor(e / 120) % 2}`, () => fishGrid((Math.floor(e / 120) % 2) as 0 | 1)), Math.round(t.x - 7), t.y - 9);
+            }
+            const txt = treeAt.current.got ? "연목구어!" : "오늘은 없어요";
+            b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+            b.strokeStyle = "#3a2a33"; b.strokeText(txt, t.x, t.y - TREE_H - 2); b.fillStyle = treeAt.current.got ? "#ffe27a" : "#ffffff"; b.fillText(txt, t.x, t.y - TREE_H - 2); b.restore();
+          }
+        }
+      } });
       for (const s of bushes) items.push({ y: s.y, draw: () => b.drawImage(s.c, s.x - 9, s.y - 11) });
       if (santaRef.current && trail.length > 0) {
         const sp0 = trail[0], face = rud.left;
@@ -768,6 +786,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       <button type="button" className="scene-hit" style={pct(ORB_POS.x - 10, ORB_POS.y - ORB_H, 20, ORB_H + 1)} aria-label="소원구슬 — 눌러서 소원 빌기" onClick={() => onOrb?.()} />
       {truck && <button type="button" className="scene-hit" style={pct(TRUCK_POS.x - TRUCK_W / 2, TRUCK_POS.y - TRUCK_H + 3, TRUCK_W, TRUCK_H - 4)} aria-label={truck === "night" ? "새벽 야식 트럭 — 눌러서 메뉴 보기" : "아침 밥차 — 눌러서 메뉴 보기"} onClick={() => onTruck?.()} />}
       {monument && !monument.broken_at && canBreakMonument && <button type="button" className="scene-hit" style={pct(MON_POS.x - Math.floor(MON_W / 2), MON_POS.y - MON_H + 1, MON_W, MON_H - 2)} aria-label="비석" onClick={() => onBreakMonument?.()} />}
+      <button type="button" className="scene-hit" style={pct(TREES[FISH_TREE][0] - 14, TREES[FISH_TREE][1] - TREE_H + 4, 28, TREE_H - 6)} aria-label="나무 — 눌러 보기" onClick={() => { treeAt.current = { at: performance.now(), got: treeFish() }; }} />
       <button ref={manulBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="마눌고양이 — 한 번 눌러 쓰다듬기, 두 번 눌러 생선 주기" onClick={(e) => { petAt.current = performance.now(); if (e.detail >= 2) { if (takeFish()) { petFed.current = performance.now(); petSay.current = eatReaction(); } else { petFed.current = performance.now(); petSay.current = "생선이 없어요"; } } }} />
       <button ref={santaBtn} type="button" className="scene-hit" style={{ display: "none" }} aria-label="산타 할아버지 — 눌러서 선물 받기" onClick={() => onSanta?.()} />
       {boardNew > 0 && <span className="sr-only" role="status" aria-label={`게시판에 안 읽은 새 글 ${boardNew}개`}>게시판에 새 글이 있어요</span>}
