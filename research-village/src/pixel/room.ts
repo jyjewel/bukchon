@@ -380,6 +380,15 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(g, 46, 67, "#62b866"); px(g, 47, 67, "#62b866"); px(g, 46, 68, "#62b866"); px(g, 42, 63, "#a9d8f5");
     rect(g, 39, 61, 1, 10, WOOD_D); px(g, 40, 61, WOOD_D);
   }
+  if (st.extras.includes("lp")) {
+    // LP판 굿즈: 벽에 거는 LP 슬리브(반쯤 꺼낸 검은 판)와 바닥의 작은 턴테이블. 밴드 이름이나 로고 없이 해와 달 무늬만 넣었다.
+    rect(g, 3, 47, 13, 13, "#2c3a66"); rect(g, 3, 47, 13, 1, "#4a5a92"); rect(g, 3, 59, 13, 1, "#1f2a4c");
+    disc(g, 9, 53, 3.5, 3.5, "#f2c94c"); disc(g, 10, 52, 3, 3, "#2c3a66"); px(g, 12, 50, "#fff6b0"); px(g, 5, 57, "#fff6b0"); px(g, 13, 56, "#fff6b0");
+    disc(g, 17, 54, 5, 5, "#1d1a22"); disc(g, 17, 54, 4, 4, "#2a2630"); disc(g, 17, 54, 1.6, 1.6, "#d9604e"); px(g, 17, 54, "#1d1a22"); px(g, 15, 51, "#4a4552");
+    rect(g, 4, 63, 18, 9, WOOD_D); rect(g, 4, 63, 18, 2, WOOD); rect(g, 4, 71, 18, 1, "#3a2a33");
+    disc(g, 11, 66, 6, 2.2, "#1d1a22"); disc(g, 11, 66, 2, 0.9, "#d9604e");
+    rect(g, 18, 62, 1, 4, "#cfcabd"); px(g, 17, 66, "#cfcabd"); px(g, 16, 66, "#cfcabd");
+  }
 
   // 의자
   rect(g, 65, 33, 14, 15, WOOD); rect(g, 67, 35, 10, 5, WOOD_L); rect(g, 65, 46, 14, 2, WOOD_D);
