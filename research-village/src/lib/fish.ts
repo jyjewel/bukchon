@@ -8,12 +8,14 @@ function write(k: string, n: number) { try { localStorage.setItem(k, String(n));
 
 export const fishCount = () => read(KEY_FISH);
 
-/** 연못에서 한 번 앉았다. 3번째면 생선을 얻고 true */
-export function sitAtPond(): boolean {
+/** 연못에서 한 번 앉았다. 3번째면 생선(또는 가끔 물귀신)이 걸린다. 물귀신이 걸리면 생선은 없다 */
+export function sitAtPond(): "fish" | "ghost" | null {
   const t = read(KEY_TRIPS) + 1;
-  if (t >= 3) { write(KEY_TRIPS, 0); write(KEY_FISH, read(KEY_FISH) + 1); return true; }
-  write(KEY_TRIPS, t);
-  return false;
+  if (t < 3) { write(KEY_TRIPS, t); return null; }
+  write(KEY_TRIPS, 0);
+  if (Math.random() < 0.25) return "ghost";
+  write(KEY_FISH, read(KEY_FISH) + 1);
+  return "fish";
 }
 
 /** 생선을 한 마리 쓴다. 없으면 false */

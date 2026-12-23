@@ -380,7 +380,6 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
     px(g, 46, 67, "#62b866"); px(g, 47, 67, "#62b866"); px(g, 46, 68, "#62b866"); px(g, 42, 63, "#a9d8f5");
     rect(g, 39, 61, 1, 10, WOOD_D); px(g, 40, 61, WOOD_D);
   }
-
   // 의자
   rect(g, 65, 33, 14, 15, WOOD); rect(g, 67, 35, 10, 5, WOOD_L); rect(g, 65, 46, 14, 2, WOOD_D);
 

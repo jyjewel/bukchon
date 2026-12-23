@@ -12,6 +12,7 @@ import { SANTA_AVATAR, rudolphGrid, sackGrid } from "@/pixel/santa";
 import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { fishGrid } from "@/pixel/fish";
+import { ghostGrid } from "@/pixel/ghost";
 import { eatReaction, fishCount, sitAtPond, takeFish, treeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_DRAW, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
@@ -120,6 +121,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const petFed = useRef(-99999);                           // 마눌고양이에게 생선을 준 시각
   const treeAt = useRef({ at: -99999, got: false });   // 연목구어 나무를 누른 시각과 결과
   const fishDone = useRef(false);                          // 이번에 앉은 것을 이미 셌는지
+  const ghostCatch = useRef(false);                        // 이번에 걸린 게 물귀신인지
   const fishMsg = useRef(-99999);                          // "생선 획득!" 말풍선을 띄운 시각
   const petAt = useRef(0);   // 마눌고양이를 쓰다듬은 시각(하트가 떠오른다)
   // 새 글이 있는 집 자리 → 새가 앉기 시작한 시각(-1: 아직 안 그림). 이미 앉은 새는 그대로 둔다
@@ -534,7 +536,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
           fishSince.current.set(r.user_id, since);
           if (r.user_id === data.current.myId && !fishDone.current && performance.now() - since > 2500) {   // 앉아 있는 동안엔 한 번만 센다
             fishDone.current = true;
-            if (sitAtPond()) fishMsg.current = performance.now();
+            { const got = sitAtPond(); if (got) { ghostCatch.current = got === "ghost"; fishMsg.current = performance.now(); } }
           }
         } else { fishSince.current.delete(r.user_id); if (r.user_id === data.current.myId) fishDone.current = false; }
         const seated = (r.shown === "open" && !w.moving) || fishing;
@@ -542,7 +544,8 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         // 간식을 먹는 중(먹고 한 시간): 손에 들고 있다가 가끔 입으로 들어 올려 한 입 먹는다
         const eatK = r.status.snack_kind && r.status.snack_until && Date.parse(r.status.snack_until) > Date.now() ? r.status.snack_kind : null;
         const eatUp = Boolean(eatK) && !w.moving && Math.floor((tick + r.slot * 17) / 22) % 3 === 1;
-        const av = sp(`a${JSON.stringify(r.profile.avatar)}${f}${seated ? "s" : ""}${eatK ? `e${eatK}${eatUp ? "u" : "d"}` : ""}`, () => avatarGrid(r.profile.avatar, f, seated, eatK ? { kind: eatK, up: eatUp } : undefined));
+        const dead = r.user_id === data.current.myId && ghostCatch.current && performance.now() - fishMsg.current < 3000, avProf = dead ? { ...r.profile.avatar, eyes: "dead" } : r.profile.avatar;   // 물귀신에 놀라 눈이 x.x
+        const av = sp(`a${JSON.stringify(avProf)}${f}${seated ? "s" : ""}${eatK ? `e${eatK}${eatUp ? "u" : "d"}` : ""}`, () => avatarGrid(avProf, f, seated, eatK ? { kind: eatK, up: eatUp } : undefined));
         const pa = partyRef.current, dancing = Boolean(pa && pa.members.includes(r.user_id) && !w.moving && (performance.now() - pa.start) / 1000 > 3);
         const bob = dancing ? -Math.round(Math.abs(Math.sin(tick * 0.28 + r.slot)) * 6) : !w.moving && (slow + r.slot) % 4 === 0 ? 1 : 0;
         items.push({
@@ -567,9 +570,16 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
               const bobY = wy + (Math.floor(tick / 18) % 3 === 0 ? 1 : 0);
               b.fillStyle = "#e0605a"; b.fillRect(wx - 1, bobY, 2, 2); b.fillStyle = "#ffffff"; b.fillRect(wx - 1, bobY, 2, 1);
               if (r.user_id === data.current.myId) {
-                const e = performance.now() - fishMsg.current, got = e < 2800, n = fishCount();
+                const e = performance.now() - fishMsg.current, got = e < 2800 && !ghostCatch.current, n = fishCount();
                 const hx0 = x, hy0 = y - AV_H - 7;
-                if (got && e < 700) {                              // 찌 쪽 물에서 튀어 올라 머리 위로 포물선을 그린다
+                if (ghostCatch.current && e < 3000) {                  // 물귀신: 물에서 쑥 올라와 둥둥 떠 있다가 사라진다
+                  const up = Math.min(1, e / 600), fade = e > 2300 ? Math.max(0, 1 - (e - 2300) / 700) : 1;
+                  b.save(); b.globalAlpha = fade * 0.9;
+                  b.drawImage(sp(`ghost${Math.floor(e / 200) % 2}`, () => ghostGrid((Math.floor(e / 200) % 2) as 0 | 1)), Math.round(wx - 7 + Math.sin(e / 260) * 2), Math.round(wy + 2 - up * 22 + Math.sin(e / 300) * 2));
+                  b.restore();
+                  b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+                  b.strokeStyle = "#3a2a33"; b.strokeText("으악! 물귀신!", x, hy0); b.fillStyle = "#c9e4ff"; b.fillText("으악! 물귀신!", x, hy0); b.restore();
+                } else if (got && e < 700) {                              // 찌 쪽 물에서 튀어 올라 머리 위로 포물선을 그린다
                   const u = e / 700;
                   b.drawImage(sp(`fish${Math.floor(e / 90) % 2}`, () => fishGrid((Math.floor(e / 90) % 2) as 0 | 1)), Math.round(wx + (hx0 - wx) * u - 6), Math.round(wy + (hy0 - wy) * u - Math.sin(Math.PI * u) * 16 - 3));
                 } else {

@@ -153,6 +153,7 @@ function drawEyes(g: Grid, eyes: string) {
   if (eyes === "smile") { happy(6); happy(11); }
   else if (eyes === "sleepy") { for (const x of [5, 6, 7, 10, 11, 12]) px(g, x, 10, k); px(g, 6, 9, shade("#f6cba6", -30)); px(g, 11, 9, shade("#f6cba6", -30)); }
   else if (eyes === "wink") { normal(6); happy(11); }
+  else if (eyes === "dead") { for (const x of [6, 11]) for (const [dx, dy] of [[-1, 9], [1, 9], [0, 10], [-1, 11], [1, 11]] as [number, number][]) px(g, x + dx, dy, k); }   // x.x
   else if (eyes === "focus") {
     for (const x of [6, 11]) { px(g, x, 8, "#ffd23f"); px(g, x, 9, "#ff7a2f"); px(g, x, 10, "#e0302a"); px(g, x - 1, 9, "#ffffff"); }
   } else { normal(6); normal(11); }
