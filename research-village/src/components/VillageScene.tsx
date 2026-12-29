@@ -13,6 +13,9 @@ import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { fishGrid } from "@/pixel/fish";
 import { ghostGrid } from "@/pixel/ghost";
+import { countdown, fireworkLevel, greeting, isNewYearWeek, newYearGift, nowMs } from "@/lib/newyear";
+import { drawFireworks } from "@/pixel/fireworks";
+import { SNOWBALL_BASE, SNOWBALL_H, snowballGrid } from "@/pixel/snowball";
 import { eatReaction, fishCount, sitAtPond, takeFish, treeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_DRAW, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
@@ -120,6 +123,8 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   const petSay = useRef("냠냠!");
   const petFed = useRef(-99999);                           // 마눌고양이에게 생선을 준 시각
   const treeAt = useRef({ at: -99999, got: false });   // 연목구어 나무를 누른 시각과 결과
+  const ballAt = useRef(-99999);                             // 스노우볼을 누른 시각(흔들림)
+  const ballMsg = useRef({ at: -99999, text: "" });
   const fishDone = useRef(false);                          // 이번에 앉은 것을 이미 셌는지
   const ghostCatch = useRef(false);                        // 이번에 걸린 게 물귀신인지
   const fishMsg = useRef(-99999);                          // "생선 획득!" 말풍선을 띄운 시각
@@ -133,13 +138,13 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   useEffect(() => {
     if (fx && fxRef.current?.id !== fx.id) fxRef.current = { ...fx, start: performance.now() };
   }, [fx]);
-  const [clock, setClock] = useState<{ season: Season; phase: DayPhase; xmas: boolean; eve: boolean; snow: 0 | 1 | 2 | 3; cover: number }>({ season: "spring", phase: "day", xmas: false, eve: false, snow: 0, cover: 1 });
+  const [clock, setClock] = useState<{ season: Season; phase: DayPhase; xmas: boolean; ny: boolean; eve: boolean; snow: 0 | 1 | 2 | 3; cover: number }>({ season: "spring", phase: "day", xmas: false, ny: false, eve: false, snow: 0, cover: 1 });
   useEffect(() => {
     data.current = { houses, residents, myId };
   }, [houses, residents, myId]);
 
   useEffect(() => {
-    const update = () => setClock({ season: currentSeason(), phase: currentPhase(), xmas: isChristmasSeason(), eve: isChristmasEve(), snow: snowToday(), cover: snowCover() });
+    const update = () => setClock({ season: currentSeason(), phase: currentPhase(), xmas: isChristmasSeason(), ny: isNewYearWeek(), eve: isChristmasEve(), snow: snowToday(), cover: snowCover() });
     update();
     const t = setInterval(update, 60_000);
     return () => clearInterval(t);
@@ -148,7 +153,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
   useEffect(() => {
     const canvas = canvasRef.current, wrap = wrapRef.current;
     if (!canvas || !wrap) return;
-    const { season, phase, xmas, eve, snow, cover } = clock;
+    const { season, phase, xmas, ny, eve, snow, cover } = clock;
     const pal = SEASONS[season];
     const night = phase === "night";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -360,6 +365,19 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         const base = { x: PLAZA.x, y: PLAZA.y + 26 };
         items.push({ y: base.y, draw: () => { shadow(base.x, base.y, 24); b.drawImage(xtree[Math.floor(tick / 8) % 4], base.x - TREE_BASE.x, base.y - TREE_BASE.y); } });
         items.push({ y: base.y + 0.5, draw: () => drawLightStrings(b, tick, base, LAMPS, phase !== "day") });
+      } else if (ny) {
+        // 새해맞이 주간: 분수 자리에 거대 스노우볼. 누르면 흔들리며 눈이 휘몰아친다
+        const base = { x: PLAZA.x, y: PLAZA.y + 24 };
+        items.push({ y: base.y, draw: () => {
+          const el = performance.now() - ballAt.current, shaking = el < 1600, f = Math.floor(tick / (shaking ? 2 : 7)) % 4, dark = night || phase === "dusk";
+          const dx = shaking ? Math.round(Math.sin(el / 45) * 2 * (1 - el / 1600)) : 0;
+          shadow(base.x, base.y, 24);
+          b.drawImage(sp(`sball${f}${dark}`, () => snowballGrid(f, dark)), base.x - SNOWBALL_BASE.x + dx, base.y - SNOWBALL_BASE.y);
+          if (performance.now() - ballMsg.current.at < 3000 && ballMsg.current.text) {
+            b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+            b.strokeStyle = "#3a2a33"; b.strokeText(ballMsg.current.text, base.x, base.y - SNOWBALL_H - 2); b.fillStyle = "#ffe27a"; b.fillText(ballMsg.current.text, base.x, base.y - SNOWBALL_H - 2); b.restore();
+          }
+        } });
       } else items.push({ y: PLAZA.y + 6, draw: () => b.drawImage(fountain[slow % 4], PLAZA.x - 19, PLAZA.y - 24) });
       items.push({ y: PLAZA.y + 30, draw: () => b.drawImage(bench, PLAZA.x - 44, PLAZA.y + 18) });
       items.push({ y: PLAZA.y + 30, draw: () => b.drawImage(bench, PLAZA.x + 20, PLAZA.y + 18) });
@@ -764,6 +782,21 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
         b.globalCompositeOperation = "source-over";
       }
 
+      if (ny) {
+        // 12/31 밤~1/1 새벽: 불꽃놀이, 카운트다운, 새해 인사
+        const nm = nowMs(), fl = fireworkLevel(nm), cd = countdown(nm), gr = greeting(nm);
+        if (fl !== 0 && !reduced) drawFireworks(b, nm, W, fl);
+        const big = cd > 0 ? String(cd) : gr > 0 ? String(gr) : "";
+        if (cd > 0 || gr > 0) {
+          const bx = PLAZA.x, by = PLAZA.y - 46;
+          b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.lineWidth = 4; b.lineJoin = "round";
+          if (cd > 0) { b.font = `${22 + (cd <= 3 ? 8 : 0)}px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.strokeStyle = "#3a2a33"; b.strokeText(big, bx, by); b.fillStyle = "#ffe27a"; b.fillText(big, bx, by); }
+          else {
+            b.font = `14px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.strokeStyle = "#3a2a33"; b.strokeText(`${gr} 새해 복 많이 받으세요!`, bx, by); b.fillStyle = "#ffe27a"; b.fillText(`${gr} 새해 복 많이 받으세요!`, bx, by);
+          }
+          b.restore();
+        }
+      }
       const ctx = canvas.getContext("2d")!;
       ctx.imageSmoothingEnabled = buf.width > canvas.width;   // 5배 그림판을 작게 줄일 때만 부드럽게
       ctx.imageSmoothingQuality = "high";
@@ -790,6 +823,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
 
       <button type="button" className="scene-hit" style={pct(PLAZA.x - PLAZA.rx, PLAZA.y - PLAZA.ry, PLAZA.rx * 2, PLAZA.ry * 2)} aria-label="마을 광장 — 눌러서 열기" onClick={() => onPlace("plaza")}>
       </button>
+      {clock.ny && <button type="button" className="scene-hit" style={pct(PLAZA.x - 26, PLAZA.y + 24 - SNOWBALL_BASE.y, 52, SNOWBALL_H - 2)} aria-label="거대 스노우볼 — 눌러서 흔들어 보기" onClick={() => { ballAt.current = performance.now(); ballMsg.current = { at: performance.now(), text: newYearGift() ? "새해 선물! 생선 +1" : "" }; }} />}
       <button type="button" className="scene-hit" style={libHit} aria-label="공동 도서관 — 눌러서 열기" onClick={() => onPlace("library")}>
       </button>
 
