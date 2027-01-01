@@ -454,6 +454,7 @@ const me = v.me!;
                     canBreakMonument={monument.row?.target_user === me.user_id}
                     onBreakMonument={() => void monument.breakIt()}
                     onTruck={() => setTruckOpen(true)}
+                    onTteokguk={async () => { const { error } = await supabase().rpc("claim_newyear_tteokguk"); setNotice(error ? (error.message.includes("already") ? "떡국은 하루에 한 그릇이에요. 오늘은 이미 드셨어요!" : error.message.includes("not_today") ? "떡국은 새해 첫날에만 드려요." : errorMessage(error)) : "🦝 떡국 한 그릇 드세요! 간식 상자에 넣어 뒀어요. 새해 복 많이 받으세요!"); }}
                     onHouse={(slot) => {
                       const owner = v.residents.find((r) => r.slot === slot);
                       if (!owner) return;

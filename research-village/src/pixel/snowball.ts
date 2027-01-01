@@ -69,3 +69,17 @@ export function snowballGrid(frame: number, night = false): Grid {
   px(g, cx + 15, cy + 13, "#e8f6fd"); px(g, cx + 14, cy + 14, "#e8f6fd");
   return outline(g);
 }
+
+/** 떡국 솥: 검은 큰 솥에 뽀얀 국물, 양옆 손잡이와 불. (김은 장면에서 따로 피운다) */
+export const POT_W = 22;
+export const POT_H = 16;
+export function potGrid(): Grid {
+  const g = grid(POT_W, POT_H);
+  disc(g, 11, 8, 9, 6, "#3b3b46"); rect(g, 2, 4, 18, 2, "#4a4a58");
+  disc(g, 11, 5, 8, 2, "#f6ecd2");
+  for (const [x, y] of [[7, 5], [11, 4], [14, 5], [9, 6]] as [number, number][]) { disc(g, x, y, 1.4, 0.9, "#ffffff"); }
+  px(g, 10, 5, "#3f9a3a"); px(g, 13, 6, "#f5c82e"); px(g, 6, 6, "#26302a");
+  rect(g, 0, 6, 2, 2, "#2a2a32"); rect(g, 20, 6, 2, 2, "#2a2a32");
+  rect(g, 4, 13, 14, 3, "#2a2a32"); for (const x of [6, 10, 14]) { px(g, x, 14, "#ff9a3f"); px(g, x, 15, "#ffd23f"); }
+  return outline(g);
+}
