@@ -6,6 +6,9 @@ import { gestureOf, giftOf, reactionOf } from "@/lib/social";
 import { Window } from "./ui";
 
 /** 알림 문구 아래에 따로 보여 줄 글(포스트잇·댓글 내용 등). 코드값이 들어 있는 종류는 보여 주지 않는다. */
+/** 공개 일지 댓글 알림의 요약은 "날짜|본문"(예전 알림은 본문만) */
+const splitJournal = (n: AppNotification) => { const m = n.kind === "journal_comment" ? n.summary.match(/^(\d{4})-(\d{2})-(\d{2})\|([\s\S]*)$/) : null; return m ? { when: `${Number(m[2])}월 ${Number(m[3])}일 `, body: m[4] } : { when: "", body: n.summary }; };
+export const summaryText = (n: AppNotification) => splitJournal(n).body;
 export const showsSummary = (n: AppNotification) => ["postit", "postit_reply", "comment", "journal_comment", "meeting"].includes(n.kind) && Boolean(n.summary);
 
 export function notifText(n: AppNotification, residents: Resident[], myId: string, names: Record<string, string> = {}): string {
@@ -28,7 +31,7 @@ export function notifText(n: AppNotification, residents: Resident[], myId: strin
     const when = m ? `${Number(m[1])}월 ${Number(m[2])}일 ` : "";
     return `${actor}님이 ${n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`} ${when}공개 일지에 ‘${reactionOf(emoji)?.label ?? "반응"}’을 눌렀어요`;
   }
-  if (n.kind === "journal_comment") return `${actor}님이 ${n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`} 공개 일지에 댓글을 남겼어요`;
+  if (n.kind === "journal_comment") return `${actor}님이 ${n.room_owner_id === myId ? "내" : `${nameOf(n.room_owner_id) ?? ""}님의`} ${splitJournal(n).when}공개 일지에 댓글을 남겼어요`;
   if (n.kind === "news_comment") return `${actor}님이 마을 게시판 ‘${n.summary}’ 소식에 댓글을 남겼어요`;
   if (n.kind === "cheer") return `${actor}님이 내 마감 ‘${n.summary}’을(를) 응원해요. 파이팅!`;
   if (n.kind === "nudge") { const [title, due] = n.summary.split("|"); return due ? `${actor}님이 마감을 챙겨 보래요: ${title} (${due})` : `${actor}님이 요즘 어떻게 지내는지 궁금해해요. 마감 잘 챙기고 계시죠?`; }
@@ -52,7 +55,7 @@ export default function NotificationsView({
               <span className="mt-1 inline-block h-3 w-3 shrink-0" style={{ background: n.read_at ? "transparent" : "#d9547a" }} aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block">{notifText(n, residents, myId, names)}{n.read_at ? "" : <span className="sr-only"> (새 알림)</span>}</span>
-                {showsSummary(n) && <span className="block truncate text-xs text-ink-soft">“{n.summary}”</span>}
+                {showsSummary(n) && <span className="block truncate text-xs text-ink-soft">“{summaryText(n)}”</span>}
                 <span className="text-xs text-ink-soft">{relativeTime(n.created_at)}{n.village_id !== villageId && villages.length > 1 ? ` · ${villages.find((x) => x.id === n.village_id)?.name ?? "다른 마을"}` : ""}</span>
               </span>
             </button>

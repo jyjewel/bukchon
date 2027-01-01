@@ -10,6 +10,7 @@ export interface UpdateEntry {
 }
 
 export const UPDATES: UpdateEntry[] = [
+  { id: "2027-01-01-tteokguk", date: "1월 1일", title: "간식 메뉴에 떡국이 나왔어요. 새해 복 많이 받으세요!", body: "" },
   { id: "2026-12-29-newyear", date: "12월 29일", title: "새해맞이 스노우볼이 광장에 생겼어요", body: "" },
   { id: "2026-12-17-fishing", date: "12월 17일", title: "연못가에서 낚시를 해요! 생선은 반려동물에게 줘요", body: "" },
   { id: "2026-12-17-greenhouse", date: "12월 17일", title: "연구실 건물에 ‘유리 온실 연구실’이 생겼고, ‘붉은 벽돌집’ 디자인이 새로워졌어요. 설정에서 바꿔 보세요", body: "" },

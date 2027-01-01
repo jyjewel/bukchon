@@ -15,7 +15,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { STATUS_META, STATUS_ORDER, VILLAGE_CAPACITY } from "@/lib/constants";
 import { errorMessage, supabase } from "@/lib/supabase";
 import type { AppNotification, BoardTab, Conversation, Profile, ResearchState, Resident } from "@/lib/types";
-import NotificationsView, { notifText, showsSummary } from "./NotificationsView";
+import NotificationsView, { notifText, showsSummary, summaryText } from "./NotificationsView";
 import RoomVisit from "./RoomVisit";
 import { CharacterIcon, StatusIcon } from "./Character";
 import VillageScene from "./VillageScene";
@@ -541,7 +541,7 @@ const me = v.me!;
               <>
                 <p className="font-display">새 알림</p>
                 <p>{notifText(toast.n, v.residents, me.user_id, notifs.names)}</p>
-                {showsSummary(toast.n) && <p className="text-xs text-ink-soft">“{toast.n.summary}”</p>}
+                {showsSummary(toast.n) && <p className="text-xs text-ink-soft">“{summaryText(toast.n)}”</p>}
               </>
             ) : (
               <>

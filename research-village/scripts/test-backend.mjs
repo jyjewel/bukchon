@@ -1248,7 +1248,7 @@ await t("친구 대화: 친구 사이에서만, 마을이 달라도 신청하고
 });
 
 await t("새 건네기 메뉴: 음료 9가지·간식 9가지가 모두 건네지고, 목록에 없는 건 안 된다", async () => {
-  for (const kind of ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen", "strawshake", "gimbap"])
+  for (const kind of ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "bungeoppang", "tangerine", "mandu", "cookie", "tteokguk", "cheesecake", "jerky", "cupramen", "strawshake", "gimbap"])
     ok(await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: kind, p_note: "" }));
   assert.ok((await m1.c.rpc("send_gift", { p_village: village, p_target: m2.id, p_kind: "pizza", p_note: "" })).error);
 });
