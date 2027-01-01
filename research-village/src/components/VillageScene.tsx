@@ -13,9 +13,9 @@ import { MANUL_H, MANUL_W, heartGrid, manulGrid } from "@/pixel/manul";
 import { TREE_BASE, christmasTreeGrid, drawLightStrings, isChristmasEve, isChristmasSeason } from "@/pixel/christmas";
 import { fishGrid } from "@/pixel/fish";
 import { ghostGrid } from "@/pixel/ghost";
-import { countdown, fireworkLevel, greeting, isNewYearWeek, newYearGift, nowMs } from "@/lib/newyear";
+import { countdown, fireworkLevel, greeting, isNewYearDay, isNewYearWeek, newYearGift, nowMs } from "@/lib/newyear";
 import { drawFireworks } from "@/pixel/fireworks";
-import { SNOWBALL_BASE, SNOWBALL_H, snowballGrid } from "@/pixel/snowball";
+import { POT_H, POT_W, SNOWBALL_BASE, SNOWBALL_H, potGrid, snowballGrid } from "@/pixel/snowball";
 import { eatReaction, fishCount, sitAtPond, takeFish, treeFish } from "@/lib/fish";
 import { CANDLES, candleGlow, candleGrid, drawCandle, drawOwl, drawSnowfall, snowToday, drawLibraryXmas, castleGrid, CASTLE_DRAW, CASTLE_H, CASTLE_W, treeAura, snowCap, snowCover } from "@/pixel/magic";
 import { MON_H, MON_POS, MON_W, drawMonumentBreak, monumentGrid } from "@/pixel/monument";
@@ -31,6 +31,7 @@ import {
 
 const PHASE_LABEL: Record<DayPhase, string> = { dawn: "새벽", day: "낮", dusk: "해질녘", night: "밤" };
 const TINT: Record<DayPhase, string | null> = { dawn: "#ffe3d2", day: null, dusk: "#ffc7a0", night: "#6f7fc4" };
+const NY_RACCOON = { x: PLAZA.x - 50, y: PLAZA.y + 2 };   // 새해 첫날 떡국 너구리 자리
 const FISH_TREE = 10;   // 눌러서 생선이 나오는 나무(TREES 의 번째)
 const SS = 5;   // 그림판 해상도 배율
 const SPEED = 2.4; // 한 프레임(1/30초)에 걷는 도트 수
@@ -51,6 +52,7 @@ export interface SceneProps {
   /** 광장에 와 있는 트럭(야식 트럭·아침 밥차). 눌렀을 때 */
   truck?: "night" | "morning" | null;
   onTruck?: () => void;
+  onTteokguk?: () => void;
   /** 도서관 건물 모양(마을 장이 바꾼다) */
   libraryStyle?: LibraryStyle | "castle";
   /** 소원구슬을 눌렀을 때 */
@@ -101,7 +103,7 @@ function manulSpots(slot: number): { x: number; y: number }[] {
   return spots;
 }
 
-export default function VillageScene({ houses, residents, myId, onCharacter, onHouse, onPlace, onDesk, fx, truck, onTruck, libraryStyle = "classic", onOrb, boardNew = 0, birdSlots, monument = null, canBreakMonument = false, onBreakMonument, party = null, ceremony = null, santa = false, onSanta, onWalk }: SceneProps) {
+export default function VillageScene({ houses, residents, myId, onCharacter, onHouse, onPlace, onDesk, fx, truck, onTruck, onTteokguk, libraryStyle = "classic", onOrb, boardNew = 0, birdSlots, monument = null, canBreakMonument = false, onBreakMonument, party = null, ceremony = null, santa = false, onSanta, onWalk }: SceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const tagRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -459,6 +461,25 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
             }
           },
         });
+      }
+      if (isNewYearDay(nowMs())) {
+        // 새해 첫날: 요리사 모자를 쓴 너구리가 광장에서 떡국을 휘젓는다(눌러서 한 그릇 받기)
+        items.push({ y: NY_RACCOON.y, draw: () => {
+          shadow(NY_RACCOON.x, NY_RACCOON.y, 16);
+          const bob = slow % 3 === 0 ? 1 : 0, rx = NY_RACCOON.x - 22, ry = NY_RACCOON.y - 27 - bob;
+          b.drawImage(sp("raccoon", () => raccoonGrid()), rx, ry);
+          b.drawImage(sp("nypot", () => potGrid()), NY_RACCOON.x - 2, NY_RACCOON.y - POT_H + 3);
+          b.drawImage(sp("ladle", () => ladleGrid()), rx + 13 + Math.round(Math.sin(tick * 0.28) * 2), ry + 7 + Math.round(Math.cos(tick * 0.28)));
+          for (let i = 0; i < 3; i++) {                       // 솥에서 김이 올라온다
+            const p = (tick * 0.014 + i / 3) % 1;
+            b.globalAlpha = 0.9 * (1 - p); b.fillStyle = "#ffffff";
+            const size = 2 + Math.round(p * 2);
+            b.fillRect(Math.round(NY_RACCOON.x + 7 + (i - 1) * 5 + Math.sin(p * 6 + i) * 2), Math.round(NY_RACCOON.y - POT_H - p * 16), size, size);
+          }
+          b.globalAlpha = 1;
+          b.save(); b.textAlign = "center"; b.textBaseline = "middle"; b.font = `9px ${monFont ? "Galmuri11, sans-serif" : "sans-serif"}`; b.lineWidth = 3; b.lineJoin = "round";
+          b.strokeStyle = "#3a2a33"; b.strokeText("떡국 나눠 줘요!", NY_RACCOON.x, NY_RACCOON.y - 36); b.fillStyle = "#ffe27a"; b.fillText("떡국 나눠 줘요!", NY_RACCOON.x, NY_RACCOON.y - 36); b.restore();
+        } });
       }
       if (truck) {
         // 요리사 모자를 쓴 너구리가 국자를 휘젓는다
@@ -824,6 +845,7 @@ export default function VillageScene({ houses, residents, myId, onCharacter, onH
       <button type="button" className="scene-hit" style={pct(PLAZA.x - PLAZA.rx, PLAZA.y - PLAZA.ry, PLAZA.rx * 2, PLAZA.ry * 2)} aria-label="마을 광장 — 눌러서 열기" onClick={() => onPlace("plaza")}>
       </button>
       {clock.ny && <button type="button" className="scene-hit" style={pct(PLAZA.x - 26, PLAZA.y + 24 - SNOWBALL_BASE.y, 52, SNOWBALL_H - 2)} aria-label="거대 스노우볼 — 눌러서 흔들어 보기" onClick={() => { ballAt.current = performance.now(); ballMsg.current = { at: performance.now(), text: newYearGift() ? "새해 선물! 생선 +1" : "" }; }} />}
+      {isNewYearDay(nowMs()) && <button type="button" className="scene-hit" style={pct(NY_RACCOON.x - 24, NY_RACCOON.y - 36, 46, 38)} aria-label="떡국 너구리 — 눌러서 떡국 받기" onClick={() => onTteokguk?.()} />}
       <button type="button" className="scene-hit" style={libHit} aria-label="공동 도서관 — 눌러서 열기" onClick={() => onPlace("library")}>
       </button>
 
