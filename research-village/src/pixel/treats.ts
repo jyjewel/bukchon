@@ -6,7 +6,7 @@ export const TREAT_W = 18;
 export const TREAT_H = 15;
 export type TreatId =
   | "vinchaud" | "ssanghwa" | "beer" | "espresso" | "americano" | "yuja" | "moonwalk" | "hibiscus" | "strawshake"
-  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "cheesecake" | "jerky" | "cupramen" | "gimbap";
+  | "bungeoppang" | "tangerine" | "mandu" | "cookie" | "buche" | "tteokguk" | "cheesecake" | "jerky" | "cupramen" | "gimbap";
 
 const G = "#e9f2f7";   // 유리
 const GS = "#c4d9e6";  // 유리 그늘
@@ -105,6 +105,15 @@ export function treatGrid(kind: TreatId): Grid {
     rect(g, 4, 3, 10, 2, "#fffafc"); rect(g, 6, 2, 6, 1, "#fffafc"); rect(g, 7, 1, 4, 1, "#ffffff");
     disc(g, 9, 1, 1.5, 1, "#e8244d"); px(g, 9, 0, "#3f9a3a");
     rect(g, 13, 0, 1, 8, "#ffffff"); rect(g, 13, 2, 1, 1, "#e8244d"); rect(g, 13, 5, 1, 1, "#e8244d");
+  } else if (kind === "tteokguk") {
+    // 떡국: 하얀 그릇에 뽀얀 국물, 동글동글 떡 조각, 노란 지단, 초록 파, 김 가루
+    rect(g, 2, 8, 14, 1, "#ffffff"); rect(g, 3, 9, 12, 3, "#ffffff"); rect(g, 5, 12, 8, 2, "#ffffff"); rect(g, 3, 11, 12, 1, "#dfe6ee"); rect(g, 5, 13, 8, 1, "#dfe6ee"); rect(g, 6, 14, 6, 1, "#c9d3de");
+    disc(g, 9, 8, 7, 2.2, "#f6ecd2");
+    for (const [x, y] of [[6, 7], [9, 6], [12, 7], [8, 9], [11, 9]] as [number, number][]) { disc(g, x, y, 1.6, 1, "#ffffff"); px(g, x - 1, y + 1, "#d9cfb6"); px(g, x + 1, y + 1, "#d9cfb6"); }
+    rect(g, 5, 6, 3, 1, "#f5c82e"); rect(g, 10, 8, 3, 1, "#f5c82e");
+    for (const [x, y] of [[7, 8], [10, 7], [13, 8], [5, 8]] as [number, number][]) px(g, x, y, "#3f9a3a");
+    px(g, 8, 6, "#26302a"); px(g, 12, 9, "#26302a"); px(g, 6, 9, "#26302a");
+    steamAt = [6, 3];
   } else if (kind === "gimbap") {
     // 김밥: 썰어 놓은 단면 세 알(검은 김 테두리, 흰 밥, 노랑·주황·초록·분홍 속)
     const slice = (cx: number, cy: number) => {
@@ -144,4 +153,4 @@ export function treatGrid(kind: TreatId): Grid {
 }
 
 export const TREAT_DRINKS: TreatId[] = ["vinchaud", "ssanghwa", "beer", "espresso", "americano", "yuja", "moonwalk", "hibiscus", "strawshake"];
-export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "buche", "cheesecake", "jerky", "cupramen", "gimbap"];
+export const TREAT_SNACKS: TreatId[] = ["bungeoppang", "tangerine", "mandu", "cookie", "tteokguk", "cheesecake", "jerky", "cupramen", "gimbap"];

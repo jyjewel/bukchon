@@ -548,6 +548,10 @@ export function roomGrid(opts: { slot: number; avatar: Avatar; inside: boolean; 
       // 컵라면: 빨간 컵에 노란 띠, 하얀 뚜껑, 젓가락, 김
       rect(g, x, 41, 5, 1, "#fffaf0"); rect(g, x, 42, 5, 1, "#e0383f"); rect(g, x, 43, 5, 1, "#ffd23f"); rect(g, x + 1, 44, 3, 2, "#e0383f"); px(g, x + 3, 39, "#c9a24e"); px(g, x + 4, 40, "#c9a24e");
       px(g, x + 1, 39, "#ffffff"); px(g, x + 1, 38, "#f0f0f6");
+    } else if (k === "tteokguk") {
+      // 떡국: 하얀 그릇에 뽀얀 국물, 떡 조각과 지단
+      rect(g, x, 44, 6, 2, "#ffffff"); rect(g, x - 1, 43, 8, 1, "#ffffff"); rect(g, x, 42, 6, 1, "#f6ecd2"); px(g, x + 1, 42, "#ffffff"); px(g, x + 3, 42, "#ffffff"); px(g, x + 4, 42, "#f5c82e"); px(g, x + 2, 42, "#3f9a3a");
+      px(g, x + 2, 40, "#f0f0f6"); px(g, x + 3, 39, "#f0f0f6");
     } else if (k === "gimbap") {
       // 김밥: 접시에 놓인 단면 두 알
       rect(g, x, 45, 7, 1, "#ffffff"); for (let j = 0; j < 2; j++) { rect(g, x + j * 3, 42, 3, 3, "#26302a"); px(g, x + j * 3 + 1, 43, j ? "#e8708a" : "#f5c82e"); px(g, x + j * 3 + 1, 42, "#fbfbf2"); px(g, x + j * 3 + 1, 44, "#3f9a3a"); }
